@@ -1,4 +1,3 @@
-
 # SmartAttend - LJ University
 
 A web-based Smart Attendance Management System designed for LJ University.
@@ -19,7 +18,7 @@ The application uses Flask and SQLite, with a responsive interface built using H
 | Authentication | Flask-Login |
 | Form Security | Flask-WTF |
 | Frontend | HTML, CSS, JavaScript |
-| Image Processing | OpenCV, Pillow |
+| Image Processing & AI | OpenCV (YuNet & SFace), Pillow |
 | PDF Reports | ReportLab |
 | Excel Reports | OpenPyXL |
 
@@ -32,17 +31,17 @@ The application uses Flask and SQLite, with a responsive interface built using H
 - Check subject-wise attendance.
 - View lecture-wise attendance records.
 - Request classroom enrollment.
-- Receive notifications.
+- Receive low-attendance alerts and notifications.
 - Manage profile information.
 - Recover account using security questions.
 
 ### 2. Faculty
 - Register and wait for approval.
-- Create and manage classrooms.
+- Create and manage classrooms with department, semester, and division filters.
 - Review student enrollment requests.
 - Create attendance sessions.
 - Mark attendance manually.
-- Access camera-based attendance interface.
+- Access camera-based face recognition attendance interface with session finalization.
 - Generate PDF and Excel reports.
 
 ### 3. Administrator
@@ -64,32 +63,39 @@ Smart_Attendance_Website/
 ├── extensions.py
 ├── models.py
 ├── utils.py
+├── wsgi.py
 ├── requirements.txt
-├── README.md
 ├── .env.example
-├── .gitignore
 │
 ├── instance/
 │   └── smart_attendance.db
 │
+├── models/
+│   └── face_models/
+│       ├── face_detection_yunet_2023mar.onnx
+│       └── face_recognition_sface_2021dec.onnx
+│
 ├── routes/
 │   ├── __init__.py
-│   ├── decorators.py
-│   ├── auth.py
-│   ├── main.py
-│   ├── student.py
-│   ├── faculty.py
+│   ├── academic_options.py
 │   ├── admin.py
+│   ├── auth.py
+│   ├── decorators.py
 │   ├── face.py
+│   ├── faculty.py
+│   ├── main.py
 │   ├── notifications.py
-│   └── reports.py
+│   ├── reports.py
+│   ├── student.py
+│   └── utils.py
 │
 ├── services/
 │   ├── __init__.py
-│   ├── attendance_service.py
-│   ├── notification_service.py
 │   ├── approval_service.py
-│   └── face_recognition_service.py
+│   ├── attendance_service.py
+│   ├── enrollment_service.py
+│   ├── face_recognition_service.py
+│   └── notification_service.py
 │
 ├── templates/
 │   ├── base.html
@@ -103,13 +109,16 @@ Smart_Attendance_Website/
 │
 └── static/
     ├── css/
+    │   ├── dashboard.css
     │   └── style.css
     ├── js/
+    │   ├── faculty_quick_attendance.js
     │   └── main.js
     └── uploads/
         ├── students/
         ├── faculty/
         └── face_data/
+
 ```
 
 ## Database
@@ -141,33 +150,40 @@ SQLAlchemy models manage:
 - Uploaded images are validated.
 - Role-based access control is implemented.
 - Pending accounts cannot access approved-user dashboards.
-- Face detection alone must never mark attendance.
+- Face detection alone never marks attendance without liveness and embedding verification.
 
-## Face Recognition Status
+## Face Recognition & Liveness Verification
 
-Face attendance uses OpenCV Haar detection and a spatially binned
-local-binary-pattern (LBPH) histogram matcher. It compares a captured/uploaded face with each
-approved student's registered `profile_image` and optional paths in
-`face_images`, limited to students approved in the attendance session's class.
-Attendance is saved as `present` only when the configured LBPH similarity
-score and unambiguous-match checks pass. Existing present records are not
-duplicated; an existing absent record is updated to present.
+Face attendance uses OpenCV **YuNet** face detection (`face_detection_yunet_2023mar.onnx`) and **SFace** deep learning facial embeddings (`face_recognition_sface_2021dec.onnx`). It compares captured live camera frames with each approved student's registered `profile_image` and enrolled facial embeddings, limited to students approved in the active attendance session's class.
 
-LBPH histogram scores are similarity scores, not calibrated probabilities. Results
-depend on lighting, pose, camera quality and the quality/number of enrolled
-photos. Haar/LBPH does not provide liveness detection and can be vulnerable
-to photo or screen spoofing. Use manual review for uncertain matches and
-validate thresholds with consented representative images before relying on
-automated attendance.
+Attendance is saved as `present` only when multi-face liveness checks, anti-spoofing validations, and SFace cosine similarity thresholds pass. Existing `present` records are never duplicated; an existing `absent` record is updated to `present` upon session completion and submission.
 
-## Development Status
+## Local Setup & Installation
 
-This repository contains the initial application structure, routes, templates and reusable services.
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/rutik-chavda/Smart-Attendance-System.git
+   cd Smart-Attendance-System
+   ```
 
-Backend-template integration, database compatibility checks, end-to-end testing and actual biometric identity verification must be completed before production deployment.
+2. **Create and activate a virtual environment:**
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate
+   ```
 
-## Institution
+3. **Install dependencies and run:**
+   ```bash
+   pip install -r requirements.txt
+   cd Smart_Attendance_Website
+   python app.py
+   ```
+   Open `http://127.0.0.1:5000` in your browser.
 
-LJ University  
-Application: SmartAttend  
-Version: 1.0.0
+## Development Status & Institution
+
+- **Status:** Complete v1.0.0 release with full frontend-backend integration, SQLite persistence, role-based dashboards, PDF/Excel reporting, and YuNet/SFace biometric verification.
+- **Institution:** LJ University, Ahmedabad (BCA 2025–2026)
+- **Created By:** Rutik Chavda
+- **Application:** SmartAttend
+- **Version:** 1.0.0
