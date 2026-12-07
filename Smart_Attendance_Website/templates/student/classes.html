@@ -1,0 +1,233 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}My Classes | SmartAttend{% endblock %}
+{% block topbar_title %}My Classes{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>My Academic Classes</h2>
+        <p>View enrolled and available classes matching your academic profile.</p>
+    </div>
+</section>
+
+
+<!-- Enrolled Classes -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Enrolled Classes</h2>
+            <p>Classes you are currently enrolled in.</p>
+        </div>
+    </div>
+
+    <div class="class-grid">
+
+        {% if classrooms %}
+
+            {% for classroom in classrooms %}
+
+                <article class="dashboard-card class-card">
+
+                    <div class="class-card-header">
+                        <span class="class-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+
+                        <span class="status-badge status-success">
+                            Enrolled
+                        </span>
+                    </div>
+
+                    <h3>{{ classroom.subject_name }}</h3>
+
+                    <p>
+                        {{ classroom.subject_code or 'Subject code unavailable' }}
+                    </p>
+
+                    <div class="class-details">
+
+                        <div>
+                            <small>Course</small>
+                            <strong>{{ classroom.course or '—' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Semester</small>
+                            <strong>{{ classroom.semester or '—' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Division</small>
+                            <strong>{{ classroom.division or '—' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Academic Year</small>
+                            <strong>{{ classroom.academic_year or '—' }}</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="dashboard-card empty-state">
+                <div class="student-empty-state-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
+                <h3>No enrolled classes</h3>
+                <p>You have not joined any classes yet.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- Available Classes -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Available Classes</h2>
+            <p>Request enrollment in active classes matching your academic profile.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card form-panel">
+        <p>Class filters are scoped to your current academic profile.</p>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="filter-course">Course</label>
+                <select id="filter-course" disabled>
+                    <option selected value="{{ profile.course }}">{{ profile.course }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="filter-department">Department</label>
+                <select id="filter-department" disabled>
+                    <option selected value="{{ profile.department }}">{{ profile.department }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="filter-semester">Semester</label>
+                <select id="filter-semester" disabled>
+                    <option selected value="{{ profile.semester }}">Semester {{ profile.semester }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="filter-division">Division</label>
+                <select id="filter-division" disabled>
+                    <option selected value="{{ profile.division }}">Division {{ profile.division }}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="class-grid">
+
+        {% if available_classes %}
+
+            {% for classroom in available_classes %}
+
+                <article class="dashboard-card class-card">
+
+                    <div class="class-card-header">
+                        <span class="class-icon">＋</span>
+
+                        <span class="status-badge status-info">
+                            Available
+                        </span>
+                    </div>
+
+                    <h3>{{ classroom.subject_name }}</h3>
+
+                    <p>
+                        {{ classroom.subject_code or 'Subject code unavailable' }}
+                    </p>
+
+                    <div class="class-details">
+
+                        <div>
+                            <small>Course</small>
+                            <strong>{{ classroom.course or '—' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Semester</small>
+                            <strong>{{ classroom.semester or '—' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Division</small>
+                            <strong>{{ classroom.division or '—' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Academic Year</small>
+                            <strong>{{ classroom.academic_year or '—' }}</strong>
+                        </div>
+
+                    </div>
+
+                    {% if classroom.id in (pending_class_ids|default([], true)) %}
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            disabled
+                        >
+                            Request Pending
+                        </button>
+
+                    {% else %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('student.request_enrollment', classroom_id=classroom.id) }}"
+                            data-prevent-double-submit
+                        >
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+                            <button type="submit" class="btn btn-primary">
+                                Request Enrollment
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="dashboard-card empty-state">
+                <div class="student-empty-state-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
+                <h3>No available classes</h3>
+                <p>There are currently no additional classes available for enrollment.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

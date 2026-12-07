@@ -1,0 +1,151 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Notifications | {{ application_name }}{% endblock %}
+{% block topbar_title %}Notifications{% endblock %}
+
+{% block dashboard_content %}
+{% set dashboard_endpoint = {
+    'student': 'student.dashboard',
+    'faculty': 'faculty.dashboard',
+    'admin': 'admin.dashboard'
+}.get(current_user.role, 'main.home') %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <span class="eyebrow">STAY UPDATED</span>
+        <h2>Notifications</h2>
+        <p>All your important updates in one place.</p>
+    </div>
+
+    {% if unread_count > 0 %}
+    <form method="POST" action="{{ url_for('notifications.mark_all_read') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline">Mark all as read</button>
+    </form>
+    {% endif %}
+</section>
+
+<section class="dashboard-section">
+    <div class="notification-list">
+
+            {% for notification in notifications %}
+
+            <article class="notification-card
+                {% if not notification.is_read %}unread{% endif %}">
+
+                <!-- NOTIFICATION ICON -->
+
+                <div class="notification-icon">
+
+                    {% if notification.notification_type == 'success' %}
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+
+                    {% elif notification.notification_type == 'warning' %}
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+
+                    {% elif notification.notification_type == 'error' %}
+                        <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
+
+                    {% else %}
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- NOTIFICATION CONTENT -->
+
+                <div class="notification-content">
+
+                    <div class="notification-title-row">
+
+                        <h3>{{ notification.title }}</h3>
+
+                        {% if not notification.is_read %}
+
+                            <span class="status-badge status-info">
+                                New
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <p>{{ notification.message }}</p>
+
+                    <small>
+
+                        {% if notification.created_at %}
+
+                            {{ notification.created_at.strftime(
+                                '%d %b %Y, %I:%M %p'
+                            ) }}
+
+                        {% endif %}
+
+                    </small>
+
+                </div>
+
+
+                <!-- MARK SINGLE NOTIFICATION AS READ -->
+
+                {% if not notification.is_read %}
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'notifications.mark_read',
+                          notification_id=notification.id
+                      ) }}">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit"
+                            class="btn btn-small btn-outline">
+
+                        Mark read
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            </article>
+
+            {% else %}
+
+            <!-- EMPTY STATE -->
+
+            <div class="empty-state">
+
+                <div class="empty-state-icon">🔔</div>
+
+                <h2>You're all caught up!</h2>
+
+                <p>
+                    You don't have any notifications right now.
+                </p>
+
+                <a href="{{ url_for(dashboard_endpoint) }}"
+                   class="btn btn-primary">
+
+                    Back to Dashboard
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+</section>
+
+{% endblock %}

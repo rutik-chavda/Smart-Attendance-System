@@ -1,0 +1,226 @@
+
+{% extends "base.html" %}
+
+{% block title %}Verify Account | {{ application_name|default("SmartAttend") }}{% endblock %}
+
+{% block body %}
+
+<section class="auth-page">
+
+    <div class="auth-visual">
+
+        <div class="auth-visual-content">
+
+            <span class="auth-brand-mark">S</span>
+
+            <span class="eyebrow">SECURE ACCOUNT RECOVERY</span>
+
+            <h1>
+                One more step<br>
+                to <span>get back in.</span>
+            </h1>
+
+            <p>
+                Verify your identity with the security answers
+                you saved during registration.
+            </p>
+
+            <div class="auth-benefit-list">
+                <div><span>✓</span> Two-step identity verification</div>
+                <div><span>✓</span> Protected password reset</div>
+                <div><span>✓</span> Secure account recovery</div>
+            </div>
+
+        </div>
+
+        <div class="auth-visual-footer">
+            {{ application_name|default("SmartAttend") }} ·
+            {{ university_name|default("LJ University") }}
+        </div>
+
+    </div>
+
+    <div class="auth-form-side">
+
+        <div class="auth-form-container">
+
+            <a href="{{ url_for('auth.login') }}" class="auth-back-link">
+                ← Back to Sign In
+            </a>
+
+            <div class="auth-heading">
+
+                <span class="eyebrow">IDENTITY VERIFICATION</span>
+
+                <h2>Verify your account</h2>
+
+                <p>
+                    Answer both security questions correctly
+                    to create a new password.
+                </p>
+
+            </div>
+
+            <div class="recovery-email">
+                <span>✉</span>
+
+                <div>
+                    <small>ACCOUNT EMAIL</small>
+                    <strong>{{ email }}</strong>
+                </div>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('auth.verify_security_questions') }}"
+                data-prevent-double-submit
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="email"
+                    value="{{ email }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="recovery_token"
+                    value="{{ recovery_token }}"
+                >
+
+                <div class="form-group">
+
+                    <label for="answer_1">
+                        Security Question 1
+                    </label>
+
+                    <div class="security-question-display">
+                        {{ questions[0].question_text }}
+                    </div>
+
+                    <input
+                        type="text"
+                        id="answer_1"
+                        name="answer_1"
+                        placeholder="Enter your answer"
+                        maxlength="150"
+                        autocomplete="off"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="answer_2">
+                        Security Question 2
+                    </label>
+
+                    <div class="security-question-display">
+                        {{ questions[1].question_text }}
+                    </div>
+
+                    <input
+                        type="text"
+                        id="answer_2"
+                        name="answer_2"
+                        placeholder="Enter your answer"
+                        maxlength="150"
+                        autocomplete="off"
+                        required
+                    >
+
+                </div>
+
+                <div class="reset-password-divider">
+                    <span>CREATE NEW PASSWORD</span>
+                </div>
+
+                <div class="form-group">
+
+                    <label for="new_password">New Password</label>
+
+                    <div class="password-input-wrapper">
+
+                        <input
+                            type="password"
+                            id="new_password"
+                            name="new_password"
+                            placeholder="Minimum 8 characters"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-toggle-password="new_password"
+                            aria-label="Show password"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="confirm_password">
+                        Confirm New Password
+                    </label>
+
+                    <div class="password-input-wrapper">
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Re-enter new password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-toggle-password="confirm_password"
+                            aria-label="Show password"
+                        >
+                            Show
+                        </button>
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-large btn-full"
+                >
+                    Reset Password <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="auth-security-note">
+                <span>♢</span>
+
+                <p>
+                    Your new password will be securely hashed
+                    before it is saved.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

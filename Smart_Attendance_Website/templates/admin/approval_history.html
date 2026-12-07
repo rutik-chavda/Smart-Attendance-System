@@ -1,0 +1,176 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Approval History | {{ application_name|default('SmartAttend') }}{% endblock %}
+{% block topbar_title %}Approval History{% endblock %}
+
+{% block dashboard_content %}
+
+{% set approval_list = approval_logs|default([], true) %}
+
+<!-- Page Header -->
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Approval History</h2>
+        <p>Track all student and faculty registration approval decisions.</p>
+    </div>
+
+    <span class="status-badge status-info">
+        {{ approval_list|length }} Records
+    </span>
+</section>
+
+<!-- Approval History Table -->
+<section class="dashboard-section">
+
+    <div class="dashboard-card">
+
+        {% if approval_list %}
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Decision</th>
+                            <th>Reviewed By</th>
+                            <th>Remarks</th>
+                            <th>Review Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for log in approval_list %}
+
+                            <tr>
+
+                                <!-- User -->
+                                <td>
+                                    <strong>
+                                        {% if log.user %}
+                                            {{ log.user.full_name|default('Unknown User') }}
+                                        {% else %}
+                                            Unknown User
+                                        {% endif %}
+                                    </strong>
+                                </td>
+
+                                <!-- Email -->
+                                <td>
+                                    {% if log.user %}
+                                        {{ log.user.email|default('—') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <!-- Role -->
+                                <td>
+                                    {% if log.user %}
+                                        {{ log.user.role|default('—')|title }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <!-- Decision -->
+                                <td>
+
+                                    {% if log.action == 'approve' %}
+
+                                        <span class="status-badge status-success">
+                                            Approved
+                                        </span>
+
+                                    {% elif log.action == 'reject' %}
+
+                                        <span class="status-badge status-danger">
+                                            Rejected
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-info">
+                                            {{ log.action|default('Unknown')|title }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <!-- Reviewer -->
+                                <td>
+                                    {% if log.reviewer %}
+                                        {{ log.reviewer.full_name|default('Unknown Reviewer') }}
+                                    {% else %}
+                                        System
+                                    {% endif %}
+                                </td>
+
+                                <!-- Remarks -->
+                                <td>
+                                    {{ log.remarks|default('No remarks provided', true) }}
+                                </td>
+
+                                <!-- Review Date -->
+                                <td>
+                                    {% if log.reviewed_at %}
+                                        {{ log.reviewed_at.strftime('%d %b %Y, %I:%M %p') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No approval history available</h3>
+                <p>
+                    Registration decisions will appear here after
+                    an administrator reviews them.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+<!-- Audit Information -->
+<section class="dashboard-section">
+
+    <div class="dashboard-card">
+
+        <h3>Approval Audit Information</h3>
+
+        <p>
+            This page maintains visibility into registration decisions,
+            including the user, reviewer, decision, remarks and review timestamp.
+        </p>
+
+        <p>
+            These records help administrators maintain a transparent
+            registration approval process.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,183 @@
+
+<aside class="dashboard-sidebar">
+
+    <!-- University Branding -->
+    {% set dashboard_endpoint = {
+        'student': 'student.dashboard',
+        'faculty': 'faculty.dashboard',
+        'admin': 'admin.dashboard'
+    }.get(current_user.role, 'main.home') %}
+    <a href="{{ url_for(dashboard_endpoint) }}" class="sidebar-brand">
+
+        <span class="sidebar-brand-icon">S</span>
+
+        <span class="sidebar-brand-text">
+            <strong>SmartAttend</strong>
+            <small>LJ University</small>
+        </span>
+
+    </a>
+
+
+    <!-- Logged-in User -->
+    <div class="sidebar-user">
+
+        {% set sidebar_profile_image = none %}
+        {% if current_user.role == 'student' and current_user.student_profile %}
+            {% set sidebar_profile_image = current_user.student_profile.profile_image %}
+        {% elif current_user.role == 'faculty' and current_user.faculty_profile %}
+            {% set sidebar_profile_image = current_user.faculty_profile.profile_image %}
+        {% endif %}
+        {% if sidebar_profile_image %}
+            <img class="sidebar-user-avatar"
+                 src="{{ url_for('static', filename=sidebar_profile_image) }}"
+                 alt="{{ current_user.full_name }} profile photo">
+        {% else %}
+            <div class="sidebar-user-avatar" aria-hidden="true">
+                {{ current_user.full_name[0]|upper if current_user.full_name else 'U' }}
+            </div>
+        {% endif %}
+
+        <div class="sidebar-user-info">
+
+            <strong>{{ current_user.full_name }}</strong>
+
+            <small>{{ current_user.role|capitalize }}</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Role-based Navigation -->
+    <nav class="sidebar-navigation" aria-label="Dashboard navigation">
+
+        {% if current_user.role == "student" %}
+
+            <span class="sidebar-section-title">STUDENT MENU</span>
+
+            <a href="{{ url_for('student.dashboard') }}"
+               class="sidebar-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house" aria-hidden="true"></i> Dashboard
+            </a>
+
+            <a href="{{ url_for('student.attendance') }}"
+               class="sidebar-link {% if request.endpoint == 'student.attendance' %}active{% endif %}">
+                <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> My Attendance
+            </a>
+
+            <a href="{{ url_for('student.classes') }}"
+               class="sidebar-link {% if request.endpoint == 'student.classes' %}active{% endif %}">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i> My Classes
+            </a>
+
+            <a href="{{ url_for('student.profile') }}"
+               class="sidebar-link {% if request.endpoint == 'student.profile' %}active{% endif %}">
+                <i class="fa-solid fa-user" aria-hidden="true"></i> My Profile
+            </a>
+
+
+        {% elif current_user.role == "faculty" %}
+
+            <span class="sidebar-section-title">FACULTY MENU</span>
+
+            <a href="{{ url_for('faculty.dashboard') }}"
+               class="sidebar-link {% if request.endpoint == 'faculty.dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house" aria-hidden="true"></i> Dashboard
+            </a>
+
+            <a href="{{ url_for('faculty.classes') }}"
+               class="sidebar-link {% if request.endpoint in ['faculty.classes', 'faculty.class_details'] %}active{% endif %}">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i> My Classes
+            </a>
+
+            <a href="{{ url_for('faculty.profile') }}"
+               class="sidebar-link {% if request.endpoint == 'faculty.profile' %}active{% endif %}">
+                <i class="fa-solid fa-user" aria-hidden="true"></i> My Profile
+            </a>
+
+
+        {% elif current_user.role == "admin" %}
+
+            <span class="sidebar-section-title">ADMIN MENU</span>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house" aria-hidden="true"></i> Dashboard
+            </a>
+
+            <a href="{{ url_for('admin.users') }}"
+               class="sidebar-link {% if request.endpoint == 'admin.users' %}active{% endif %}">
+                <i class="fa-solid fa-user-check" aria-hidden="true"></i> User Approvals
+            </a>
+
+            <a href="{{ url_for('admin.students') }}"
+               class="sidebar-link {% if request.endpoint == 'admin.students' %}active{% endif %}">
+                <i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Students
+            </a>
+
+            <a href="{{ url_for('admin.faculty') }}"
+               class="sidebar-link {% if request.endpoint == 'admin.faculty' %}active{% endif %}">
+                <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Faculty
+            </a>
+
+            <a href="{{ url_for('admin.classes') }}"
+               class="sidebar-link {% if request.endpoint == 'admin.classes' %}active{% endif %}">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i> All Classes
+            </a>
+
+            <a href="{{ url_for('admin.low_attendance') }}"
+               class="sidebar-link {% if request.endpoint == 'admin.low_attendance' %}active{% endif %}">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Low Attendance
+            </a>
+
+            <a href="{{ url_for('admin.notifications') }}"
+               class="sidebar-link {% if request.endpoint == 'admin.notifications' %}active{% endif %}">
+                <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Announcements
+            </a>
+
+            <a href="{{ url_for('admin.approval_history') }}"
+               class="sidebar-link {% if request.endpoint == 'admin.approval_history' %}active{% endif %}">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Approval History
+            </a>
+
+        {% endif %}
+
+
+        <!-- General Navigation -->
+        <span class="sidebar-section-title">GENERAL</span>
+
+        <a href="{{ url_for('notifications.index') }}"
+           class="sidebar-link {% if request.endpoint in ['notifications.index', 'notifications.mark_read', 'notifications.mark_all_read'] %}active{% endif %}">
+            <i class="fa-solid fa-bell" aria-hidden="true"></i> Notifications
+        </a>
+
+    </nav>
+
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit" class="sidebar-link sidebar-logout">
+
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout
+
+            </button>
+
+        </form>
+
+        <small>
+            SmartAttend © {{ current_year if current_year is defined else 2026 }}
+        </small>
+
+    </div>
+
+</aside>

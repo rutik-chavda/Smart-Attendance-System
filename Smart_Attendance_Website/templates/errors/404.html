@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found | SmartAttend{% endblock %}
+
+{% block body %}
+<section class="error-section">
+    <div class="container">
+        <div class="error-card">
+            <div class="error-code">404</div>
+            <div class="error-icon">🔎</div>
+
+            <span class="eyebrow">PAGE NOT FOUND</span>
+            <h1>Oops! Lost your way?</h1>
+
+            <p>
+                The page you're looking for doesn't exist,
+                may have been moved, or the URL is incorrect.
+            </p>
+
+            <div class="error-actions">
+                <a href="{{ url_for('main.home') }}"
+                   class="btn btn-primary">
+                    <span>←</span> Back to Home
+                </a>
+
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}"
+                           class="btn btn-outline">
+                            Dashboard
+                        </a>
+                    {% elif current_user.role == 'faculty' %}
+                        <a href="{{ url_for('faculty.dashboard') }}"
+                           class="btn btn-outline">
+                            Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('student.dashboard') }}"
+                           class="btn btn-outline">
+                            Dashboard
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}"
+                       class="btn btn-outline">
+                        Login
+                    </a>
+                {% endif %}
+            </div>
+
+            <small class="error-help">
+                Error code: 404 — Requested resource not found.
+            </small>
+        </div>
+    </div>
+</section>
+{% endblock %}

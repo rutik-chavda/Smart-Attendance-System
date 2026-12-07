@@ -1,0 +1,232 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Student Dashboard | SmartAttend{% endblock %}
+
+{% block topbar_title %}Student Dashboard{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <span class="eyebrow">STUDENT PORTAL</span>
+        <h2>My Academic Overview</h2>
+        <p>Track your classes, attendance and academic progress.</p>
+    </div>
+</section>
+
+<!-- Statistics -->
+
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Classes</p>
+            <h2>{{ total_classes|default(0) }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+        <div>
+            <p>Overall Attendance</p>
+            <h2>{{ overall_percentage|default(0) }}%</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+        <div>
+            <p>Low Attendance Subjects</p>
+            <h2>{{ low_attendance|length|default(0) }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></span>
+        <div>
+            <p>Unread Notifications</p>
+            <h2>{{ unread_notifications|default(0) }}</h2>
+        </div>
+    </article>
+
+</section>
+
+
+<!-- Subject-wise Attendance -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Subject-wise Attendance</h2>
+            <p>Your attendance performance in each subject.</p>
+        </div>
+
+        <a href="{{ url_for('student.attendance') }}" class="text-link">
+            View Details →
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if attendance_data %}
+
+            {% for item in attendance_data %}
+
+                {% set percentage = item.percentage|default(0)|float %}
+                {% set safe_percentage = [percentage, 0]|max %}
+                {% set safe_percentage = [safe_percentage, 100]|min %}
+
+                <div class="attendance-progress-item">
+
+                    <div class="attendance-progress-heading">
+                        <strong>{{ item.subject }}</strong>
+
+                        <span>{{ safe_percentage|round(1) }}%</span>
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div
+                            class="progress-fill
+                            {% if safe_percentage < 50 %}
+                                progress-danger
+                            {% elif safe_percentage < 75 %}
+                                progress-warning
+                            {% else %}
+                                progress-success
+                            {% endif %}"
+                            style="width: {{ safe_percentage }}%;"
+                        ></div>
+
+                    </div>
+
+                    <small>
+                        {{ item.present|default(0) }} present
+                        out of {{ item.total|default(0) }} lectures
+                    </small>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="student-empty-state-icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></div>
+                <h3>No attendance records yet</h3>
+                <p>Your subject attendance will appear here after lectures are recorded.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- Low Attendance Alerts -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Attendance Alerts</h2>
+            <p>Subjects that need your attention.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if low_attendance %}
+
+            {% for item in low_attendance %}
+
+                <div class="alert-row">
+                    <div>
+                        <strong>{{ item.subject }}</strong>
+                        <small>Attendance below required 50%</small>
+                    </div>
+
+                    <span class="status-badge status-danger">
+                        {{ item.percentage|default(0) }}%
+                    </span>
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="student-empty-state-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+                <h3>You're doing great! 🎉</h3>
+                <p>No low attendance alerts at the moment.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- Recent Notifications -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Recent Notifications</h2>
+            <p>Your latest academic updates.</p>
+        </div>
+
+        <a href="{{ url_for('notifications.index') }}" class="text-link">
+            View All →
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if recent_notifications %}
+
+            {% for notification in recent_notifications %}
+
+                <div class="notification-row">
+
+                    <div class="notification-indicator"></div>
+
+                    <div class="notification-content">
+                        <strong>{{ notification.title }}</strong>
+
+                        <p>{{ notification.message }}</p>
+
+                        <small>
+                            {% if notification.created_at %}
+                                {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                Date unavailable
+                            {% endif %}
+                        </small>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="student-empty-state-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></div>
+                <h3>No notifications</h3>
+                <p>You're all caught up!</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,133 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Create Attendance Session | SmartAttend{% endblock %}
+{% block topbar_title %}Create Attendance Session{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>New Attendance Session</h2>
+        <p>Create a lecture session to record student attendance.</p>
+    </div>
+
+    <a
+        href="{{ url_for('faculty.class_details', classroom_id=classroom.id) }}"
+        class="btn btn-secondary"
+    >
+        ← Back to Class
+    </a>
+</section>
+
+<section class="dashboard-section">
+
+    <div class="dashboard-card form-card">
+
+        <!-- Classroom Information -->
+
+        <div class="class-info-banner">
+            <span class="stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+
+            <div>
+                <h3>{{ classroom.subject_name }}</h3>
+
+                <p>
+                    {{ classroom.subject_code or '—' }} ·
+                    {{ classroom.course or '—' }} ·
+                    Semester {{ classroom.semester }} ·
+                    Division {{ classroom.division }}
+                </p>
+            </div>
+        </div>
+
+        <div class="profile-divider"></div>
+
+        <!-- Session Form -->
+
+        <div class="section-heading">
+            <div>
+                <h2>Lecture Information</h2>
+                <p>Enter the details for today's lecture.</p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('faculty.create_attendance_session', classroom_id=classroom.id) }}"
+            data-prevent-double-submit
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="session_date">Lecture Date *</label>
+
+                    <input
+                        type="date"
+                        id="session_date"
+                        name="session_date"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="lecture_number">Lecture Number *</label>
+
+                    <input
+                        type="number"
+                        id="lecture_number"
+                        name="lecture_number"
+                        min="1"
+                        max="20"
+                        placeholder="e.g. 3"
+                        required
+                    >
+                </div>
+
+                <div class="form-group form-group-full">
+                    <label for="topic">Lecture Topic</label>
+
+                    <input
+                        type="text"
+                        id="topic"
+                        name="topic"
+                        maxlength="200"
+                        placeholder="e.g. Binary Search Trees"
+                    >
+
+                    <small>
+                        Enter the topic covered during this lecture.
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    Create Attendance Session
+                </button>
+
+                <a
+                    href="{{ url_for('faculty.class_details', classroom_id=classroom.id) }}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

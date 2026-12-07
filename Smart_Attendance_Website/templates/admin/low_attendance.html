@@ -1,0 +1,218 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Low Attendance Monitoring | {{ application_name|default('SmartAttend') }}{% endblock %}
+{% block topbar_title %}Low Attendance Monitoring{% endblock %}
+
+{% block dashboard_content %}
+
+{% set attendance_list = low_attendance|default([], true) %}
+
+<!-- Page Header -->
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Low Attendance Alerts</h2>
+        <p>
+            Monitor students whose subject attendance is below
+            the required 50% threshold.
+        </p>
+    </div>
+
+    <span class="status-badge status-danger">
+        {{ attendance_list|length }} Alerts
+    </span>
+</section>
+
+<!-- Attendance Warning -->
+<section class="dashboard-section">
+
+    <div class="dashboard-card attendance-warning-card">
+        <div class="warning-content">
+            <span class="stat-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+
+            <div>
+                <h3>Attendance Warning</h3>
+                <p>
+                    Students appearing below 50% attendance need attention.
+                    Review their records and take appropriate academic action.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<!-- Low Attendance Table -->
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Students Requiring Attention</h2>
+            <p>Subject-wise attendance performance.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if attendance_list %}
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Enrollment Number</th>
+                            <th>Department</th>
+                            <th>Subject</th>
+                            <th>Present</th>
+                            <th>Total Lectures</th>
+                            <th>Attendance</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in attendance_list %}
+
+                            {% set percentage = item.percentage|default(0, true)|float %}
+                            {% set progress_value = [[percentage, 0]|max, 100]|min %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ item.student_name|default('Unknown') }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ item.enrollment_number|default('N/A') }}
+                                </td>
+
+                                <td>
+                                    {{ item.department|default('—', true) }}
+                                </td>
+
+                                <td>
+                                    {{ item.subject|default('N/A') }}
+                                </td>
+
+                                <td>
+                                    {{ item.present|default(0) }}
+                                </td>
+
+                                <td>
+                                    {{ item.total|default(0) }}
+                                </td>
+
+                                <td>
+
+                                    <div class="attendance-percentage">
+
+                                        <strong class="text-danger">
+                                            {{ "%.1f"|format(percentage) }}%
+                                        </strong>
+
+                                        <div class="progress-track"
+                                             role="progressbar"
+                                             aria-label="Attendance percentage"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100"
+                                             aria-valuenow="{{ progress_value }}">
+
+                                            <div
+                                                class="progress-fill progress-danger"
+                                                style="width: {{ progress_value }}%;">
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.send_low_attendance_alert') }}"
+                                        data-prevent-double-submit
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+                                        <input
+                                            type="hidden"
+                                            name="student_id"
+                                            value="{{ item.student_id }}"
+                                        >
+                                        <input
+                                            type="hidden"
+                                            name="subject_name"
+                                            value="{{ item.subject }}"
+                                        >
+                                        <input
+                                            type="hidden"
+                                            name="attendance_percentage"
+                                            value="{{ '%.1f'|format(percentage) }}"
+                                        >
+                                        <button
+                                            type="submit"
+                                            class="btn btn-small status-warning"
+                                        >
+                                            Send Alert
+                                        </button>
+                                    </form>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>Excellent attendance! 🎉</h3>
+                <p>
+                    No students are currently below the 50% attendance threshold.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+<!-- Attendance Policy -->
+<section class="dashboard-section">
+
+    <div class="dashboard-card">
+
+        <h3>Attendance Monitoring Policy</h3>
+
+        <p>
+            SmartAttend flags a student when their attendance percentage
+            in an individual subject falls below 50%.
+        </p>
+
+        <p>
+            <strong>Attendance percentage = (Present Lectures ÷ Total Conducted
+            Lectures) × 100</strong>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied | SmartAttend{% endblock %}
+
+{% block body %}
+<section class="error-section">
+    <div class="container">
+        <div class="error-card">
+            <div class="error-code">403</div>
+            <div class="error-icon">🔒</div>
+
+            <span class="eyebrow">ACCESS RESTRICTED</span>
+            <h1>Access Denied</h1>
+
+            <p>
+                You don't have permission to access this page.
+                Please make sure you are logged in with the correct account.
+            </p>
+
+            <div class="error-actions">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}"
+                           class="btn btn-primary">
+                            Go to Dashboard
+                        </a>
+                    {% elif current_user.role == 'faculty' %}
+                        <a href="{{ url_for('faculty.dashboard') }}"
+                           class="btn btn-primary">
+                            Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('student.dashboard') }}"
+                           class="btn btn-primary">
+                            Go to Dashboard
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}"
+                       class="btn btn-primary">
+                        Login
+                    </a>
+                {% endif %}
+
+                <a href="{{ url_for('main.home') }}"
+                   class="btn btn-outline">
+                    Back to Home
+                </a>
+            </div>
+
+            <small class="error-help">
+                If you believe this is a mistake, contact your administrator.
+            </small>
+        </div>
+    </div>
+</section>
+{% endblock %}

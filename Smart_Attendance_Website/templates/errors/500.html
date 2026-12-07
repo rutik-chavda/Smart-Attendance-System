@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error | SmartAttend{% endblock %}
+
+{% block body %}
+<section class="error-section">
+    <div class="container">
+        <div class="error-card">
+            <div class="error-code">500</div>
+            <div class="error-icon">⚙️</div>
+
+            <span class="eyebrow">SERVER ERROR</span>
+            <h1>Something went wrong!</h1>
+
+            <p>
+                We're sorry, but something unexpected happened
+                while processing your request.
+                Please try again in a moment.
+            </p>
+
+            <div class="error-actions">
+                <a href="{{ url_for('main.home') }}"
+                   class="btn btn-primary">
+                    Back to Home
+                </a>
+
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}"
+                           class="btn btn-outline">
+                            Dashboard
+                        </a>
+                    {% elif current_user.role == 'faculty' %}
+                        <a href="{{ url_for('faculty.dashboard') }}"
+                           class="btn btn-outline">
+                            Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('student.dashboard') }}"
+                           class="btn btn-outline">
+                            Dashboard
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}"
+                       class="btn btn-outline">
+                        Login
+                    </a>
+                {% endif %}
+            </div>
+
+            <small class="error-help">
+                Error code: 500 — Internal Server Error.
+                If the issue continues, contact the administrator.
+            </small>
+        </div>
+    </div>
+</section>
+{% endblock %}

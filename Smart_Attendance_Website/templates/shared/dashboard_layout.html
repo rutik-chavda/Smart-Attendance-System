@@ -1,0 +1,48 @@
+
+{% extends "base.html" %}
+
+{% block head %}
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+
+    {% block dashboard_head %}{% endblock %}
+{% endblock %}
+
+
+{% block body %}
+
+<div class="dashboard-layout">
+
+    {% include "shared/dashboard_sidebar.html" %}
+
+    <main class="dashboard-main">
+
+        {# Capture the page-specific title from child templates. #}
+        {% set dashboard_page_title %}
+            {% block topbar_title %}Dashboard{% endblock %}
+        {% endset %}
+
+        {% include "shared/dashboard_topbar.html" %}
+
+        <div class="dashboard-content">
+
+            {% block dashboard_content %}
+            {% endblock %}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+    {{ super() }}
+    {% block dashboard_scripts %}{% endblock %}
+{% endblock %}

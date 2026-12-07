@@ -1,0 +1,181 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Student Directory | {{ application_name|default('SmartAttend') }}{% endblock %}
+{% block topbar_title %}Student Directory{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Page Header -->
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Student Directory</h2>
+        <p>View registered students and their academic information.</p>
+    </div>
+</section>
+
+<!-- Statistics -->
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Registered Students</p>
+            <h2>{{ students|default([], true)|length }}</h2>
+        </div>
+    </article>
+
+</section>
+
+<!-- Student Directory -->
+<section class="dashboard-section">
+
+    {% set student_list = students|default([], true) %}
+
+    <div class="section-heading">
+        <div>
+            <h2>All Students</h2>
+            <p>Student enrollment and academic records.</p>
+        </div>
+
+        <span class="status-badge status-info">
+            {{ student_list|length }} Students
+        </span>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if student_list %}
+
+            <div class="table-responsive">
+
+                <table class="data-table admin-data-table admin-student-table">
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Enrollment Number</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Course</th>
+                            <th>Semester</th>
+                            <th>Division</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in student_list %}
+
+                            <tr>
+
+                                <!-- Student Name -->
+                                <td>
+                                    <strong>
+                                        {% if student.user %}
+                                            {{ student.user.full_name|default('Unknown') }}
+                                        {% else %}
+                                            Unknown
+                                        {% endif %}
+                                    </strong>
+                                </td>
+
+                                <!-- Enrollment Number -->
+                                <td>
+                                    {{ student.enrollment_number|default('N/A') }}
+                                </td>
+
+                                <!-- Email -->
+                                <td>
+                                    {% if student.user %}
+                                        {{ student.user.email|default('N/A') }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+
+                                <!-- Department -->
+                                <td>
+                                    {{ student.department|default('N/A') }}
+                                </td>
+
+                                <!-- Course -->
+                                <td>
+                                    {{ student.course|default('N/A') }}
+                                </td>
+
+                                <!-- Semester -->
+                                <td>
+                                    {{ student.semester|default('N/A') }}
+                                </td>
+
+                                <!-- Division -->
+                                <td>
+                                    {{ student.division|default('N/A') }}
+                                </td>
+
+                                <!-- Account Status -->
+                                <td>
+
+                                    {% if student.user and student.user.status == 'approved' %}
+
+                                        <span class="status-badge status-success">
+                                            Approved
+                                        </span>
+
+                                    {% elif student.user and student.user.status == 'pending' %}
+
+                                        <span class="status-badge status-warning">
+                                            Pending
+                                        </span>
+
+                                    {% elif student.user and student.user.status == 'rejected' %}
+
+                                        <span class="status-badge status-danger">
+                                            Rejected
+                                        </span>
+
+                                    {% elif student.user %}
+
+                                        <span class="status-badge">
+                                            {{ student.user.status|default('Unknown')|title }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-danger">
+                                            Unavailable
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No students registered yet</h3>
+                <p>
+                    Student records will appear here after students complete
+                    registration.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

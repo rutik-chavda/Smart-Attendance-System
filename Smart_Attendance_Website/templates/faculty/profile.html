@@ -1,0 +1,166 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Faculty Profile | SmartAttend{% endblock %}
+{% block topbar_title %}My Profile{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Faculty Profile</h2>
+        <p>Manage your personal and professional information.</p>
+    </div>
+</section>
+
+<section class="profile-layout">
+
+    <div class="dashboard-card profile-card">
+
+        <!-- Profile Header -->
+
+        <div class="profile-header">
+
+            {% if profile.profile_image %}
+
+                <img
+                    src="{{ url_for('static', filename=profile.profile_image) }}"
+                    alt="Faculty profile photo"
+                    class="profile-photo"
+                >
+
+            {% else %}
+
+                <div class="profile-photo profile-photo-fallback">
+                    {{ current_user.full_name[:1]|upper if current_user.full_name else 'U' }}
+                </div>
+
+            {% endif %}
+
+            <div>
+                <h2>{{ current_user.full_name }}</h2>
+                <p>Faculty · LJ University</p>
+
+                <span class="status-badge status-success">
+                    {{ current_user.status|title }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="profile-divider"></div>
+
+        <!-- Edit Profile -->
+
+        <form
+            method="POST"
+            action="{{ url_for('faculty.profile') }}"
+            data-prevent-double-submit
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        value="{{ current_user.full_name }}"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        value="{{ current_user.email }}"
+                        disabled
+                    >
+
+                    <small>Email cannot be changed here.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="employee_id">Employee ID</label>
+
+                    <input
+                        type="text"
+                        id="employee_id"
+                        value="{{ profile.employee_id }}"
+                        disabled
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        value="{{ profile.phone or '' }}"
+                        maxlength="20"
+                        placeholder="Enter phone number"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department</label>
+
+                    <input
+                        type="text"
+                        id="department"
+                        value="{{ profile.department }}"
+                        disabled
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="designation">Designation</label>
+
+                    <input
+                        type="text"
+                        id="designation"
+                        value="{{ profile.designation or '' }}"
+                        disabled
+                    >
+                </div>
+
+            </div>
+
+            <!-- Actions -->
+
+            <div class="profile-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+
+                <a
+                    href="{{ url_for('faculty.dashboard') }}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

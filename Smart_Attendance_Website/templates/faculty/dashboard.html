@@ -1,0 +1,360 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Faculty Dashboard | SmartAttend{% endblock %}
+{% block topbar_title %}Faculty Dashboard{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <span class="eyebrow">FACULTY PORTAL</span>
+        <h2>Faculty Overview</h2>
+        <p>Manage your classes, students and attendance activities.</p>
+    </div>
+
+    <a href="{{ url_for('faculty.create_class') }}" class="btn btn-primary">
+        + Create Class
+    </a>
+</section>
+
+{% include "faculty/_quick_attendance.html" %}
+
+<!-- Statistics -->
+
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Classes</p>
+            <h2>{{ total_classes|default(0) }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Students</p>
+            <h2>{{ total_students|default(0) }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
+        <div>
+            <p>Pending Requests</p>
+            <h2>{{ pending_requests|default(0) }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
+        <div>
+            <p>Today's Sessions</p>
+            <h2>{{ today_sessions|length }}</h2>
+        </div>
+    </article>
+
+</section>
+
+
+<!-- My Classes -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>My Classes</h2>
+            <p>Manage your subjects and attendance sessions.</p>
+        </div>
+
+        <a href="{{ url_for('faculty.classes') }}" class="text-link">
+            View All →
+        </a>
+    </div>
+
+    <div class="class-grid">
+
+        {% if classrooms %}
+
+            {% for classroom in classrooms %}
+
+                <article class="dashboard-card class-card">
+
+                    <div class="class-card-header">
+                        <span class="class-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+
+                        <span class="status-badge status-success">
+                            Active
+                        </span>
+                    </div>
+
+                    <h3>{{ classroom.subject_name }}</h3>
+
+                    <p>{{ classroom.subject_code or 'Subject' }}</p>
+
+                    <div class="class-details">
+
+                        <div>
+                            <small>Course</small>
+                            <strong>{{ classroom.course or '—' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Semester</small>
+                            <strong>{{ classroom.semester or '—' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Division</small>
+                            <strong>{{ classroom.division or '—' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Academic Year</small>
+                            <strong>{{ classroom.academic_year or '—' }}</strong>
+                        </div>
+
+                    </div>
+
+                    <a
+                        href="{{ url_for('faculty.class_details', classroom_id=classroom.id) }}"
+                        class="btn btn-primary"
+                    >
+                        Manage Class →
+                    </a>
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="dashboard-card empty-state">
+                <h3>No classes created yet</h3>
+                <p>Create your first classroom to start managing attendance.</p>
+
+                <a
+                    href="{{ url_for('faculty.create_class') }}"
+                    class="btn btn-primary"
+                >
+                    Create Your First Class
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- Pending Enrollment Requests -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Pending Enrollment Requests</h2>
+            <p>Review students requesting access to your classes.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if pending_enrollments %}
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Enrollment No.</th>
+                            <th>Class</th>
+                            <th>Request Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for enrollment in pending_enrollments %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ enrollment.student.user.full_name if enrollment.student and enrollment.student.user else 'Unknown Student' }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ enrollment.student.enrollment_number if enrollment.student else '—' }}
+                                </td>
+
+                                <td>
+                                    {{ enrollment.classroom.subject_name if enrollment.classroom else '—' }}
+                                </td>
+
+                                <td>
+                                    {% if enrollment.created_at %}
+                                        {{ enrollment.created_at.strftime('%d %b %Y') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+
+                                    <div class="table-actions">
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('faculty.review_enrollment', enrollment_id=enrollment.id) }}"
+                                            data-prevent-double-submit
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="action"
+                                                value="approve"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-primary btn-small"
+                                            >
+                                                Approve
+                                            </button>
+
+                                        </form>
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('faculty.review_enrollment', enrollment_id=enrollment.id) }}"
+                                            data-prevent-double-submit
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="action"
+                                                value="reject"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-danger btn-small"
+                                            >
+                                                Reject
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No pending requests</h3>
+                <p>There are no student enrollment requests waiting for approval.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+<!-- Recent Notifications -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Recent Notifications</h2>
+            <p>Your latest university updates.</p>
+        </div>
+
+        <a href="{{ url_for('notifications.index') }}" class="text-link">
+            View All →
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if recent_notifications %}
+
+            {% for notification in recent_notifications %}
+
+                <article class="notification-item">
+                    <div class="notification-icon">
+                        <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="notification-content">
+                        <div class="notification-heading">
+                            <h3>{{ notification.title }}</h3>
+
+                            {% if not notification.is_read %}
+                                <span class="status-badge status-info">Unread</span>
+                            {% endif %}
+                        </div>
+
+                        <p>{{ notification.message }}</p>
+
+                        <small>
+                            {% if notification.created_at %}
+                                {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                Date unavailable
+                            {% endif %}
+                        </small>
+                    </div>
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="student-empty-state-icon">
+                    <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                </div>
+                <h3>No notifications</h3>
+                <p>You're all caught up!</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,134 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Notifications | SmartAttend{% endblock %}
+{% block topbar_title %}Notifications{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+
+    <div>
+        <h2>My Notifications</h2>
+        <p>Stay updated with attendance, classes and university announcements.</p>
+    </div>
+
+    {% if notifications %}
+
+        <form
+            method="POST"
+            action="{{ url_for('notifications.mark_all_read') }}"
+            data-prevent-double-submit
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit" class="btn btn-secondary">
+                Mark All as Read
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</section>
+
+
+<section class="dashboard-section">
+
+    <div class="dashboard-card notifications-container">
+
+        {% if notifications %}
+
+            {% for notification in notifications %}
+
+                <article class="notification-card
+                    {% if not notification.is_read %}notification-unread{% endif %}">
+
+                    <div class="notification-icon
+                        notification-icon-{{ notification.notification_type }}">
+                        <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="notification-content">
+
+                        <div class="notification-heading">
+
+                            <h3>{{ notification.title }}</h3>
+
+                            {% if not notification.is_read %}
+
+                                <span class="status-badge status-info">
+                                    New
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-neutral">
+                                    Read
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <p>{{ notification.message }}</p>
+
+                        <small>
+                            {% if notification.created_at %}
+                                {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                Date unavailable
+                            {% endif %}
+                        </small>
+
+                    </div>
+
+                    {% if not notification.is_read %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('notifications.mark_read', notification_id=notification.id) }}"
+                            data-prevent-double-submit
+                        >
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+                            <button
+                                type="submit"
+                                class="btn btn-secondary btn-small"
+                            >
+                                Mark as Read
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></div>
+                <h3>You're all caught up!</h3>
+                <p>You don't have any notifications right now.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,251 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Admin Dashboard | {{ application_name|default('SmartAttend') }}{% endblock %}
+{% block topbar_title %}Admin Dashboard{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h2>University Overview</h2>
+        <p>Monitor users, classrooms, approvals and attendance performance.</p>
+    </div>
+</section>
+
+<!-- Statistics -->
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Students</p>
+            <h2>{{ total_students|default(0) }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Faculty</p>
+            <h2>{{ total_faculty|default(0) }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
+        <div>
+            <p>Pending Approvals</p>
+            <h2>{{ pending_approvals|default(0) }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Classes</p>
+            <h2>{{ total_classes|default(0) }}</h2>
+        </div>
+    </article>
+
+</section>
+
+<!-- Quick Actions -->
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Administration</h2>
+            <p>Quick access to university management tools.</p>
+        </div>
+    </div>
+
+    <div class="action-grid">
+
+        <a href="{{ url_for('admin.users') }}"
+           class="dashboard-card action-card">
+            <span class="stat-icon"><i class="fa-solid fa-user-check" aria-hidden="true"></i></span>
+            <h3>User Approvals</h3>
+            <p>Review student and faculty registrations.</p>
+        </a>
+
+        <a href="{{ url_for('admin.classes') }}"
+           class="dashboard-card action-card">
+            <span class="stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+            <h3>Manage Classes</h3>
+            <p>View and manage all university classrooms.</p>
+        </a>
+
+        <a href="{{ url_for('admin.low_attendance') }}"
+           class="dashboard-card action-card">
+            <span class="stat-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+            <h3>Low Attendance</h3>
+            <p>Identify students below the attendance threshold.</p>
+        </a>
+
+        <a href="{{ url_for('admin.notifications') }}"
+           class="dashboard-card action-card">
+            <span class="stat-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
+            <h3>Announcements</h3>
+            <p>Send important updates to students and faculty.</p>
+        </a>
+
+    </div>
+
+</section>
+
+<!-- Pending Registrations -->
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Pending Registrations</h2>
+            <p>Accounts waiting for administrator approval.</p>
+        </div>
+
+        <a href="{{ url_for('admin.users', status='pending') }}"
+           class="text-link">
+            View All →
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% set pending_list = pending_users|default([], true) %}
+
+        {% if pending_list %}
+
+            <div class="table-responsive">
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Registration Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for user in pending_list %}
+                            <tr>
+                                <td>
+                                    <strong>{{ user.full_name|default('Unknown') }}</strong>
+                                </td>
+
+                                <td>{{ user.email|default('N/A') }}</td>
+
+                                <td>
+                                    <span class="status-badge status-info">
+                                        {{ user.role|default('Unknown')|title }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if user.created_at %}
+                                        {{ user.created_at.strftime('%d %b %Y') }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{{ url_for('admin.users', search=user.email) }}"
+                                        class="btn btn-primary btn-small">
+                                        Review
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>All registrations reviewed! 🎉</h3>
+                <p>There are no pending student or faculty registrations.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+<!-- Low Attendance -->
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Low Attendance Alerts</h2>
+            <p>Students whose attendance is below 50% in a subject.</p>
+        </div>
+
+        <a href="{{ url_for('admin.low_attendance') }}"
+           class="text-link">
+            View All →
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% set low_attendance_list = low_attendance|default([], true) %}
+
+        {% if low_attendance_list %}
+
+            <div class="table-responsive">
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Enrollment Number</th>
+                            <th>Subject</th>
+                            <th>Attendance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in low_attendance_list %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.student_name|default('Unknown') }}</strong>
+                                </td>
+
+                                <td>{{ item.enrollment_number|default('N/A') }}</td>
+
+                                <td>{{ item.subject|default('N/A') }}</td>
+
+                                <td>
+                                    <span class="status-badge status-danger">
+                                        {{ item.percentage|default(0) }}%
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No low attendance alerts</h3>
+                <p>No enrolled student is currently below the 50% threshold.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

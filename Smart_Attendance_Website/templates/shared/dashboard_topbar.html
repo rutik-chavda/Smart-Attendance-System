@@ -1,0 +1,82 @@
+
+<header class="dashboard-topbar">
+
+    <div class="topbar-left">
+
+        <div class="topbar-heading">
+
+            <h1>
+                {{ dashboard_page_title|default('Dashboard', true)|trim }}
+            </h1>
+
+            <p>
+                Welcome back, {{ current_user.full_name }}!
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="topbar-right">
+
+        <!-- Notifications -->
+        <a
+            href="{{ url_for('notifications.index') }}"
+            class="topbar-notification"
+            aria-label="Open notifications"
+            title="Notifications"
+        >
+
+            <i class="fa-solid fa-bell notification-icon" aria-hidden="true"></i>
+
+            {% if unread_notifications is defined and unread_notifications > 0 %}
+
+                <span class="notification-count">
+
+                    {{ unread_notifications if unread_notifications < 100 else '99+' }}
+
+                </span>
+
+            {% endif %}
+
+        </a>
+
+
+        <!-- Logged-in User -->
+        <div class="topbar-user">
+
+            {% set topbar_profile_image = none %}
+            {% if current_user.role == 'student' and current_user.student_profile %}
+                {% set topbar_profile_image = current_user.student_profile.profile_image %}
+            {% elif current_user.role == 'faculty' and current_user.faculty_profile %}
+                {% set topbar_profile_image = current_user.faculty_profile.profile_image %}
+            {% endif %}
+            {% if topbar_profile_image %}
+                <img class="topbar-avatar"
+                     src="{{ url_for('static', filename=topbar_profile_image) }}"
+                     alt="{{ current_user.full_name }} profile photo">
+            {% else %}
+                <div class="topbar-avatar" aria-hidden="true">
+                    {{ current_user.full_name[0]|upper if current_user.full_name else 'U' }}
+                </div>
+            {% endif %}
+
+
+            <div class="topbar-user-details">
+
+                <strong>
+                    {{ current_user.full_name }}
+                </strong>
+
+                <span>
+                    {{ current_user.role|capitalize }}
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>

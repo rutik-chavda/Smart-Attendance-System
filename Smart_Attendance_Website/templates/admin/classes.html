@@ -1,0 +1,187 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Class Management | {{ application_name|default('SmartAttend') }}{% endblock %}
+{% block topbar_title %}Class Management{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Page Header -->
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>University Classrooms</h2>
+        <p>View and manage all classes created by faculty members.</p>
+    </div>
+
+    <span class="status-badge status-info">
+        {{ classrooms|default([], true)|length }} Classes
+    </span>
+</section>
+
+<!-- Classroom Management -->
+<section class="dashboard-section">
+
+    {% set classroom_list = classrooms|default([], true) %}
+
+    <div class="dashboard-card">
+
+        {% if classroom_list %}
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Course</th>
+                            <th>Department</th>
+                            <th>Semester</th>
+                            <th>Division</th>
+                            <th>Faculty</th>
+                            <th>Academic Year</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for classroom in classroom_list %}
+
+                            <tr>
+
+                                <!-- Subject -->
+                                <td>
+                                    <strong>
+                                        {{ classroom.subject_name|default('Untitled Subject') }}
+                                    </strong>
+
+                                    <small>
+                                        {{ classroom.subject_code|default('N/A') }}
+                                    </small>
+                                </td>
+
+                                <!-- Course -->
+                                <td>
+                                    {{ classroom.course|default('—') }}
+                                </td>
+
+                                <!-- Department -->
+                                <td>
+                                    {{ classroom.department|default('—') }}
+                                </td>
+
+                                <!-- Semester -->
+                                <td>
+                                    {{ classroom.semester|default('—') }}
+                                </td>
+
+                                <!-- Division -->
+                                <td>
+                                    {{ classroom.division|default('—') }}
+                                </td>
+
+                                <!-- Faculty -->
+                                <td>
+                                    {% if classroom.faculty and classroom.faculty.user %}
+                                        {{ classroom.faculty.user.full_name|default('Unknown Faculty') }}
+                                    {% else %}
+                                        Not assigned
+                                    {% endif %}
+                                </td>
+
+                                <!-- Academic Year -->
+                                <td>
+                                    {{ classroom.academic_year|default('—', true) }}
+                                </td>
+
+                                <!-- Status -->
+                                <td>
+
+                                    {% if classroom.is_active %}
+
+                                        <span class="status-badge status-success">
+                                            Active
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-danger">
+                                            Inactive
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <!-- Action -->
+                                <td>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.toggle_class', classroom_id=classroom.id) }}"
+                                        onsubmit="return confirm('Are you sure you want to {{ 'deactivate' if classroom.is_active else 'activate' }} this classroom?');"
+                                        data-prevent-double-submit
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="action"
+                                            value="{{ 'deactivate' if classroom.is_active else 'activate' }}"
+                                        >
+
+                                        {% if classroom.is_active %}
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-danger btn-small"
+                                            >
+                                                Deactivate
+                                            </button>
+
+                                        {% else %}
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-success btn-small"
+                                            >
+                                                Activate
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No classrooms available</h3>
+                <p>Classrooms created by faculty will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

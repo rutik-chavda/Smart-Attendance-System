@@ -1,0 +1,175 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}My Classes | SmartAttend{% endblock %}
+{% block topbar_title %}My Classes{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+
+    <div>
+        <h2>My Classrooms</h2>
+        <p>Create, organize and manage your academic classes.</p>
+    </div>
+
+    <a href="{{ url_for('faculty.create_class') }}" class="btn btn-primary">
+        + Create New Class
+    </a>
+
+</section>
+
+{% include "faculty/_quick_attendance.html" %}
+
+<!-- Class Statistics -->
+
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Classes</p>
+            <h2>{{ classrooms|default([], true)|length }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Enrolled Students</p>
+            <h2>{{ total_students|default(0, true) }}</h2>
+        </div>
+    </article>
+
+</section>
+
+
+<!-- Classroom List -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>All Classes</h2>
+            <p>Manage your subjects and student attendance.</p>
+        </div>
+    </div>
+
+    <div class="class-grid">
+
+        {% if classrooms %}
+
+            {% for classroom in classrooms %}
+
+                <article class="dashboard-card class-card">
+
+                    <div class="class-card-header">
+
+                        <span class="class-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+
+                        {% if classroom.is_active %}
+                            <span class="status-badge status-success">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="status-badge status-warning">
+                                Inactive
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <h3>{{ classroom.subject_name }}</h3>
+
+                    <p>
+                        {{ classroom.subject_code or 'Subject code unavailable' }}
+                    </p>
+
+                    <div class="class-details">
+
+                        <div>
+                            <small>Course</small>
+                            <strong>{{ classroom.course or 'Not specified' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Department</small>
+                            <strong>{{ classroom.department or 'Not specified' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Semester</small>
+                            <strong>{{ classroom.semester or 'Not specified' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Division</small>
+                            <strong>{{ classroom.division or 'Not specified' }}</strong>
+                        </div>
+
+                        <div>
+                            <small>Academic Year</small>
+                            <strong>{{ classroom.academic_year or 'Not specified' }}</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="class-card-actions">
+                        <a
+                            href="{{ url_for('faculty.class_details', classroom_id=classroom.id) }}"
+                            class="btn btn-primary class-card-manage"
+                        >
+                            Manage Class →
+                        </a>
+
+                        <div class="class-card-action-row">
+                        <a
+                            href="{{ url_for('faculty.edit_class', classroom_id=classroom.id) }}"
+                            class="class-card-edit"
+                        >
+                            Edit Class
+                        </a>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('faculty.delete_class', classroom_id=classroom.id) }}"
+                            onsubmit="return confirm('Delete this class and all associated enrollment and attendance data? This cannot be undone.');"
+                            class="class-card-delete-form"
+                        >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="class-card-delete">Delete Class</button>
+                        </form>
+                        </div>
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="dashboard-card empty-state">
+
+                <h3>No classrooms yet</h3>
+
+                <p>
+                    You haven't created any classrooms.
+                    Create your first class to get started.
+                </p>
+
+                <a
+                    href="{{ url_for('faculty.create_class') }}"
+                    class="btn btn-primary"
+                >
+                    Create Your First Class
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

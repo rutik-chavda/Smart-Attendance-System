@@ -1,0 +1,256 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Take Attendance | SmartAttend{% endblock %}
+{% block topbar_title %}Manual Attendance{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Take Attendance</h2>
+        <p>Mark students present or absent for this lecture.</p>
+    </div>
+
+    <a
+        href="{{ url_for('faculty.class_details', classroom_id=session.classroom_id) }}"
+        class="btn btn-secondary"
+    >
+        ← Back to Class
+    </a>
+</section>
+
+<!-- Session Information -->
+
+<section class="dashboard-section">
+    <div class="dashboard-card">
+        <div class="class-info-banner">
+            <span class="stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+
+            <div>
+                <h3>{{ session.classroom.subject_name }}</h3>
+
+                <p>
+                    {{ session.classroom.subject_code or '—' }} ·
+                    Semester {{ session.classroom.semester }} ·
+                    Division {{ session.classroom.division }}
+                </p>
+
+                <small>
+                    Lecture {{ session.lecture_number }} ·
+                    {{ session.session_date.strftime('%d %b %Y') if session.session_date else 'Date unavailable' }}
+                </small>
+
+                {% if session.topic %}
+                    <p>Topic: {{ session.topic }}</p>
+                {% endif %}
+            </div>
+
+            {% if session.status == 'open' %}
+                <span class="status-badge status-warning">Open</span>
+            {% else %}
+                <span class="status-badge status-success">Closed</span>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Attendance Controls -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Student Attendance</h2>
+            <p>Select the students who are present in this lecture.</p>
+        </div>
+    </div>
+
+    {% if session.status == 'open' %}
+
+        <div class="attendance-toolbar">
+
+            <div class="attendance-counter">
+                <span>Present Students</span>
+                <strong id="presentCount">0</strong>
+                <small>out of {{ students|length }}</small>
+            </div>
+
+            <div class="attendance-actions">
+                <button
+                    type="button"
+                    id="selectAllPresent"
+                    class="btn btn-secondary"
+                    {% if not students %}disabled{% endif %}
+                >
+                    Select All
+                </button>
+
+                <button
+                    type="button"
+                    id="clearAttendance"
+                    class="btn btn-secondary"
+                    {% if not students %}disabled{% endif %}
+                >
+                    Clear All
+                </button>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    <form
+        method="POST"
+        action="{{ url_for('faculty.take_attendance', session_id=session.id) }}"
+        data-prevent-double-submit
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <div class="dashboard-card">
+
+            {% if students %}
+
+                <div class="table-responsive">
+                    <table class="data-table attendance-table">
+
+                        <thead>
+                            <tr>
+                                <th>Present</th>
+                                <th>Student</th>
+                                <th>Enrollment Number</th>
+                                <th>Department</th>
+                                <th>Semester</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+
+                                    <td>
+                                        <input
+                                            type="checkbox"
+                                            class="student-present-checkbox"
+                                            name="present_students"
+                                            value="{{ student.id }}"
+                                            aria-label="Mark {{ student.user.full_name if student.user else 'student' }} present"
+                                            {% if student.id in present_student_ids %}checked{% endif %}
+                                            {% if session.status != 'open' %}disabled{% endif %}
+                                        >
+                                    </td>
+
+                                    <td>
+                                        <div class="student-table-profile">
+
+                                            {% if student.profile_image %}
+                                                <img
+                                                    src="{{ url_for('static', filename=student.profile_image) }}"
+                                                    alt=""
+                                                    class="student-table-avatar"
+                                                >
+                                            {% else %}
+                                                <span class="student-table-avatar avatar-fallback">
+                                                    {{ student.user.full_name[:1]|upper if student.user and student.user.full_name else 'U' }}
+                                                </span>
+                                            {% endif %}
+
+                                            <strong>
+                                                {{ student.user.full_name if student.user else 'Student unavailable' }}
+                                            </strong>
+
+                                        </div>
+                                    </td>
+
+                                    <td>{{ student.enrollment_number or '—' }}</td>
+                                    <td>{{ student.department or '—' }}</td>
+                                    <td>{{ student.semester or '—' }}</td>
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+                {% if session.status == 'open' %}
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            Save Attendance
+                        </button>
+                    </div>
+                {% endif %}
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No approved students</h3>
+                    <p>
+                        Students will appear here after their enrollment
+                        is approved.
+                    </p>
+                </div>
+
+            {% endif %}
+
+            {% if session.status != 'open' %}
+                <div class="empty-state">
+                    <h3>Attendance session closed</h3>
+                    <p>
+                        This session is closed. Attendance records
+                        can no longer be modified from this page.
+                    </p>
+                </div>
+            {% endif %}
+
+        </div>
+
+    </form>
+
+</section>
+
+<!-- Close Session -->
+
+{% if session.status == 'open' %}
+    <section class="dashboard-section">
+
+        <div class="dashboard-card session-close-card">
+
+            <div>
+                <h3>Finish Attendance Session</h3>
+                <p>
+                    Close the session after verifying all attendance records.
+                    Make sure you have saved the attendance first.
+                    Unmarked students will automatically be marked absent.
+                </p>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('faculty.close_attendance', session_id=session.id) }}"
+                data-prevent-double-submit
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit" class="btn btn-danger">
+                    Close Session
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+{% endif %}
+
+{% endblock %}

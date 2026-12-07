@@ -1,0 +1,176 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Faculty Management | {{ application_name|default('SmartAttend') }}{% endblock %}
+{% block topbar_title %}Faculty Management{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Page Header -->
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Faculty Directory</h2>
+        <p>View faculty members and their professional information.</p>
+    </div>
+
+    <span class="status-badge status-info">
+        {{ faculty_members|default([], true)|length }} Faculty Members
+    </span>
+</section>
+
+<!-- Faculty Directory -->
+<section class="dashboard-section">
+
+    {% set faculty_list = faculty_members|default([], true) %}
+
+    <div class="dashboard-card">
+
+        {% if faculty_list %}
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Faculty Member</th>
+                            <th>Employee ID</th>
+                            <th>Department</th>
+                            <th>Designation</th>
+                            <th>Phone</th>
+                            <th>Account Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for faculty in faculty_list %}
+
+                            <tr>
+
+                                <!-- Faculty Member -->
+                                <td>
+                                    <div class="user-cell">
+
+                                        {% if faculty.profile_image %}
+
+                                            <img
+                                                src="{{ url_for('static', filename=faculty.profile_image) }}"
+                                                alt="Faculty photo"
+                                                class="user-avatar"
+                                            >
+
+                                        {% else %}
+
+                                            <div class="user-avatar avatar-placeholder">
+                                                {% if faculty.user and faculty.user.full_name %}
+                                                    {{ faculty.user.full_name[:1]|upper }}
+                                                {% else %}
+                                                    F
+                                                {% endif %}
+                                            </div>
+
+                                        {% endif %}
+
+                                        <div>
+                                            <strong>
+                                                {% if faculty.user %}
+                                                    {{ faculty.user.full_name|default('Unknown') }}
+                                                {% else %}
+                                                    Unknown Faculty
+                                                {% endif %}
+                                            </strong>
+
+                                            <small>
+                                                {% if faculty.user %}
+                                                    {{ faculty.user.email|default('N/A') }}
+                                                {% else %}
+                                                    N/A
+                                                {% endif %}
+                                            </small>
+                                        </div>
+
+                                    </div>
+                                </td>
+
+                                <!-- Employee ID -->
+                                <td>
+                                    {{ faculty.employee_id|default('Not provided', true) }}
+                                </td>
+
+                                <!-- Department -->
+                                <td>
+                                    {{ faculty.department|default('—', true) }}
+                                </td>
+
+                                <!-- Designation -->
+                                <td>
+                                    {{ faculty.designation|default('—', true) }}
+                                </td>
+
+                                <!-- Phone -->
+                                <td>
+                                    {{ faculty.phone|default('—', true) }}
+                                </td>
+
+                                <!-- Account Status -->
+                                <td>
+
+                                    {% if faculty.user and faculty.user.status == 'approved' %}
+
+                                        <span class="status-badge status-success">
+                                            Approved
+                                        </span>
+
+                                    {% elif faculty.user and faculty.user.status == 'pending' %}
+
+                                        <span class="status-badge status-warning">
+                                            Pending
+                                        </span>
+
+                                    {% elif faculty.user and faculty.user.status == 'rejected' %}
+
+                                        <span class="status-badge status-danger">
+                                            Rejected
+                                        </span>
+
+                                    {% elif faculty.user %}
+
+                                        <span class="status-badge">
+                                            {{ faculty.user.status|default('Unknown')|title }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-danger">
+                                            Unavailable
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No faculty members registered yet</h3>
+                <p>Faculty accounts will appear here after registration.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,316 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}User Management | {{ application_name|default('SmartAttend') }}{% endblock %}
+{% block topbar_title %}User Management{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Manage Users</h2>
+        <p>Review registrations and manage student and faculty accounts.</p>
+    </div>
+</section>
+
+<!-- Filters -->
+<section class="dashboard-section">
+
+    <div class="dashboard-card admin-filter-card">
+
+        <form method="GET"
+              action="{{ url_for('admin.users') }}"
+              class="filter-form">
+
+            <div class="form-group">
+                <label for="search">Search User</label>
+                <input
+                    type="search"
+                    id="search"
+                    name="search"
+                    placeholder="Name or email..."
+                    value="{{ request.args.get('search', '') }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="role">User Role</label>
+                <select id="role" name="role">
+                    <option value="">All Roles</option>
+
+                    <option value="student"
+                        {% if request.args.get('role', '') == 'student' %}selected{% endif %}>
+                        Student
+                    </option>
+
+                    <option value="faculty"
+                        {% if request.args.get('role', '') == 'faculty' %}selected{% endif %}>
+                        Faculty
+                    </option>
+
+                    <option value="admin"
+                        {% if request.args.get('role', '') == 'admin' %}selected{% endif %}>
+                        Admin
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Account Status</label>
+                <select id="status" name="status">
+                    <option value="">All Statuses</option>
+
+                    <option value="pending"
+                        {% if request.args.get('status', '') == 'pending' %}selected{% endif %}>
+                        Pending
+                    </option>
+
+                    <option value="approved"
+                        {% if request.args.get('status', '') == 'approved' %}selected{% endif %}>
+                        Approved
+                    </option>
+
+                    <option value="rejected"
+                        {% if request.args.get('status', '') == 'rejected' %}selected{% endif %}>
+                        Rejected
+                    </option>
+
+                    <option value="blocked"
+                        {% if request.args.get('status', '') == 'blocked' %}selected{% endif %}>
+                        Blocked
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    Apply Filters
+                </button>
+
+                <a href="{{ url_for('admin.users') }}"
+                   class="btn btn-outline">
+                    Clear
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- User List -->
+<section class="dashboard-section">
+
+    {% set user_list = users|default([], true) %}
+
+    <div class="section-heading">
+        <div>
+            <h2>Registered Users</h2>
+            <p>All accounts matching your selected filters.</p>
+        </div>
+
+        <span class="status-badge status-info">
+            {{ user_list|length }} Users
+        </span>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if user_list %}
+
+            <div class="table-responsive">
+
+                <table class="data-table admin-data-table admin-user-table">
+
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Registered</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in user_list %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>{{ user.full_name|default('Unknown') }}</strong>
+                                </td>
+
+                                <td>{{ user.email|default('N/A') }}</td>
+
+                                <td>
+                                    <span class="status-badge status-info">
+                                        {{ user.role|default('Unknown')|title }}
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    {% if user.status == 'approved' %}
+
+                                        <span class="status-badge status-success">
+                                            Approved
+                                        </span>
+
+                                    {% elif user.status == 'pending' %}
+
+                                        <span class="status-badge status-warning">
+                                            Pending
+                                        </span>
+
+                                    {% elif user.status == 'rejected' %}
+
+                                        <span class="status-badge status-danger">
+                                            Rejected
+                                        </span>
+
+                                    {% elif user.status == 'blocked' %}
+
+                                        <span class="status-badge status-danger">
+                                            Blocked
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge">
+                                            {{ user.status|default('Unknown')|title }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {% if user.created_at %}
+                                        {{ user.created_at.strftime('%d %b %Y') }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+
+                                <td>
+
+                                    {% if user.role != 'admin' and user.status == 'pending' %}
+
+                                        <div class="table-actions">
+
+                                            <!-- Approve User -->
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('admin.review_user', user_id=user.id) }}"
+                                                data-prevent-double-submit
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="action"
+                                                    value="approve"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-success btn-small"
+                                                >
+                                                    Approve
+                                                </button>
+
+                                            </form>
+
+                                            <!-- Reject User -->
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('admin.review_user', user_id=user.id) }}"
+                                                onsubmit="return confirm('Are you sure you want to reject this registration?');"
+                                                data-prevent-double-submit
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="action"
+                                                    value="reject"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-danger btn-small"
+                                                >
+                                                    Reject
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    {% elif user.status == 'approved' %}
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('admin.review_user', user_id=user.id) }}"
+                                            onsubmit="return confirm('Are you sure you want to block this account?');"
+                                            data-prevent-double-submit
+                                        >
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="action" value="block">
+                                            <button type="submit" class="btn btn-danger btn-small">Block</button>
+                                        </form>
+
+                                    {% elif user.status == 'blocked' or user.status == 'rejected' %}
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('admin.review_user', user_id=user.id) }}"
+                                            data-prevent-double-submit
+                                        >
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="action" value="unblock">
+                                            <button type="submit" class="btn btn-success btn-small">Unblock</button>
+                                        </form>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No users found</h3>
+                <p>Try changing your search or filter options.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

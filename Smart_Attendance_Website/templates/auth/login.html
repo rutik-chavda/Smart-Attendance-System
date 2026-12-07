@@ -1,0 +1,229 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sign In | {{ application_name }}{% endblock %}
+
+{% block body %}
+
+<section class="auth-page">
+
+    <!-- LEFT VISUAL SECTION -->
+
+    <div class="auth-visual">
+
+        <div class="auth-visual-content">
+
+            <span class="auth-brand-mark">S</span>
+
+            <span class="eyebrow">
+                {{ university_name }} · SMART CAMPUS
+            </span>
+
+            <h1>
+                Welcome back<br>
+                to a <span>smarter campus.</span>
+            </h1>
+
+            <p>
+                Your academic journey, attendance records and
+                campus updates — all in one connected platform.
+            </p>
+
+            <div class="auth-benefit-list">
+
+                <div>
+                    <span>✓</span>
+                    Secure role-based access
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    Centralized attendance records
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    A personalized dashboard
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="auth-visual-footer">
+            {{ application_name }} · {{ university_name }}
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT LOGIN FORM SECTION -->
+
+    <div class="auth-form-side">
+
+        <div class="auth-form-container">
+
+            <a href="{{ url_for('main.home') }}"
+               class="auth-back-link">
+
+                ← Back to Home
+
+            </a>
+
+
+            <!-- HEADING -->
+
+            <div class="auth-heading">
+
+                <span class="eyebrow">
+                    YOUR CAMPUS ACCOUNT
+                </span>
+
+                <h2>Sign in to {{ application_name }}</h2>
+
+                <p>
+                    Enter your registered credentials to continue.
+                </p>
+
+            </div>
+
+
+            <!-- LOGIN FORM -->
+
+            <form method="POST"
+                  action="{{ url_for('auth.login') }}">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="name@example.com"
+                        autocomplete="email"
+                        maxlength="150"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="form-group">
+
+                    <div class="form-label-row">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <a href="{{ url_for('auth.forgot_password') }}">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+                    <div class="password-input-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-toggle-password="password"
+                            aria-label="Show password"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- REMEMBER ME -->
+
+                <label class="remember-option">
+
+                    <input
+                        type="checkbox"
+                        name="remember"
+                    >
+
+                    <span>Remember me</span>
+
+                </label>
+
+
+                <!-- SUBMIT -->
+
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-large btn-full"
+                >
+
+                    Sign In <span>→</span>
+
+                </button>
+
+            </form>
+
+
+            <!-- REGISTER LINK -->
+
+            <div class="auth-divider">
+                <span>NEW TO SMARTATTEND?</span>
+            </div>
+
+            <p class="auth-register-text">
+
+                Don't have an account?
+
+                <a href="{{ url_for('auth.register') }}">
+                    Create an account
+                </a>
+
+            </p>
+
+
+            <!-- SECURITY NOTE -->
+
+            <div class="auth-security-note">
+
+                <span>♢</span>
+
+                <p>
+                    Your account access is protected by
+                    secure authentication and administrator approval.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

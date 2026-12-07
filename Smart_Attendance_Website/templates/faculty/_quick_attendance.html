@@ -1,0 +1,154 @@
+<section class="dashboard-section quick-attendance-section">
+    <div class="section-heading">
+        <div>
+            <h2>Quick Take Attendance</h2>
+            <p>Filter for an active class, choose the lecture details and start attendance directly.</p>
+        </div>
+    </div>
+
+    {% if quick_attendance_classes %}
+        <form
+            method="POST"
+            action="{{ url_for('faculty.quick_attendance') }}"
+            class="dashboard-card quick-attendance-form"
+            data-quick-attendance
+            data-prevent-double-submit
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="return_to" value="{{ quick_attendance_return }}">
+
+            <div class="quick-attendance-grid">
+                <div class="form-group">
+                    <label for="quick-course">Course</label>
+                    <select id="quick-course" name="course" data-quick-filter="course" required>
+                        <option value="">Select Course</option>
+                        {% for course in academic_courses %}
+                            <option value="{{ course }}">{{ course }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quick-department">Department</label>
+                    <select id="quick-department" name="department" data-quick-filter="department" required>
+                        <option value="">Select Department</option>
+                        {% for department in academic_departments %}
+                            <option value="{{ department }}">{{ department }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quick-semester">Semester</label>
+                    <select id="quick-semester" name="semester" data-quick-filter="semester" required>
+                        <option value="">Select Semester</option>
+                        {% for semester in academic_semesters %}
+                            <option value="{{ semester }}">Semester {{ semester }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quick-division">Division</label>
+                    <select id="quick-division" name="division" data-quick-filter="division" required>
+                        <option value="">Select Division</option>
+                        {% for division in academic_divisions %}
+                            <option value="{{ division }}">Division {{ division }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quick-classroom">Subject / Class</label>
+                    <select id="quick-classroom" name="classroom_id" data-quick-classroom required>
+                        <option value="">Select Subject / Class</option>
+                        {% for item in quick_attendance_classes %}
+                            {% set classroom = item.classroom %}
+                            <option
+                                value="{{ classroom.id }}"
+                                data-course="{{ classroom.course|trim|lower }}"
+                                data-department="{{ classroom.department|trim|lower }}"
+                                data-semester="{{ classroom.semester }}"
+                                data-division="{{ classroom.division|trim|lower }}"
+                                data-students="{{ item.student_count }}"
+                            >
+                                {{ classroom.subject_name }} · {{ classroom.subject_code or 'No code' }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quick-lecture-number">Lecture Number</label>
+                    <input
+                        type="number"
+                        id="quick-lecture-number"
+                        name="lecture_number"
+                        min="1"
+                        max="20"
+                        value="1"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="quick-session-date">Date</label>
+                    <input
+                        type="date"
+                        id="quick-session-date"
+                        name="session_date"
+                        value="{{ today_date }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="quick-mode">Mode</label>
+                    <select id="quick-mode" name="mode" required>
+                        <option value="manual">Manual</option>
+                        <option value="face">Face Recognition</option>
+                    </select>
+                </div>
+
+                <div class="form-group quick-attendance-topic">
+                    <label for="quick-topic">Topic</label>
+                    <input
+                        type="text"
+                        id="quick-topic"
+                        name="topic"
+                        maxlength="150"
+                        placeholder="Optional lecture topic"
+                    >
+                </div>
+            </div>
+
+            <div
+                class="quick-attendance-status"
+                data-quick-attendance-status
+                role="status"
+                aria-live="polite"
+            ></div>
+
+            <div class="form-actions">
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                    data-quick-start
+                    disabled
+                >
+                    Start Attendance
+                </button>
+            </div>
+        </form>
+    {% else %}
+        <div class="dashboard-card empty-state">
+            <h3>No active classes available</h3>
+            <p>Create or activate a class before starting attendance.</p>
+        </div>
+    {% endif %}
+
+    <script
+        src="{{ url_for('static', filename='js/faculty_quick_attendance.js') }}"
+        defer
+    ></script>
+</section>

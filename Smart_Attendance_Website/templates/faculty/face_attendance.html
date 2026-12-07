@@ -1,0 +1,850 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Face Attendance | SmartAttend{% endblock %}
+{% block topbar_title %}Face Attendance{% endblock %}
+
+{% block dashboard_head %}
+<style>
+    .face-attendance-container {
+        max-width: 950px;
+        margin: 0 auto;
+    }
+
+    .camera-card {
+        background: #ffffff;
+        border: 1px solid rgba(16, 185, 129, 0.18);
+        border-radius: 20px;
+        padding: 26px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 12px 30px rgba(6, 78, 59, 0.07);
+    }
+
+    .camera-card-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .camera-card-heading h2 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 19px;
+    }
+
+    .camera-viewport {
+        width: 100%;
+        overflow: hidden;
+        border-radius: 12px;
+    }
+
+    .camera-preview {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        background: #0f172a;
+    }
+
+    .camera-stage {
+        position: relative;
+        width: 100%;
+        max-width: 720px;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #0f172a;
+    }
+
+    .camera-stage .camera-preview,
+    .camera-overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .camera-overlay {
+        pointer-events: none;
+        background: transparent;
+    }
+
+    .camera-device-selector {
+        display: grid;
+        gap: 6px;
+        min-width: min(100%, 280px);
+    }
+
+    .camera-device-selector select {
+        max-width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #dbe7e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #334155;
+    }
+
+    .live-attendance-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    .student-roster {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .student-roster-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid #dbe7e1;
+        border-radius: 10px;
+    }
+
+    .student-roster-details {
+        min-width: 0;
+    }
+
+    .student-roster-details strong,
+    .student-roster-details small {
+        display: block;
+        overflow-wrap: anywhere;
+    }
+
+    .student-roster-details small {
+        margin-top: 3px;
+        color: #64748b;
+    }
+
+    .attendance-badge {
+        flex: 0 0 auto;
+        padding: 5px 8px;
+        border-radius: 999px;
+        background: #fee2e2;
+        color: #b91c1c;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .attendance-badge.present {
+        background: #d1fae5;
+        color: #047857;
+    }
+
+    .face-attendance-container [hidden] {
+        display: none !important;
+    }
+
+    .camera-placeholder {
+        width: 100%;
+        max-width: 720px;
+        aspect-ratio: 16 / 9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: #475569;
+        text-align: center;
+        background: #f0fdf4;
+        border-radius: 12px;
+        gap: 10px;
+    }
+
+    .camera-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .completion-form {
+        margin-top: 16px;
+    }
+
+    .camera-button {
+        display: inline-block;
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-weight: 600;
+        cursor: pointer;
+        background: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
+        color: white;
+        text-decoration: none;
+        text-align: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .camera-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 9px 20px rgba(15, 118, 110, 0.2);
+    }
+
+    .camera-button.secondary {
+        border: 1px solid #a7f3d0;
+        background: #ecfdf5;
+        color: #064e3b;
+    }
+
+    .camera-button.manual-fallback {
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        background: #ffffff;
+        color: #064e3b;
+    }
+
+    .camera-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .camera-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 65%;
+        margin-top: 0;
+        padding: 8px 11px;
+        border: 1px solid #a7f3d0;
+        border-radius: 999px;
+        background: #ecfdf5;
+        color: #065f46;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .camera-status::before {
+        width: 8px;
+        height: 8px;
+        flex: 0 0 8px;
+        border-radius: 50%;
+        background: #10b981;
+        content: "";
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .camera-status.error {
+        border-color: #fecdd3;
+        background: #fff0ed;
+        color: #a93226;
+    }
+
+    .camera-status.error::before {
+        background: #e11d48;
+        box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+    }
+
+    .camera-status.success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .camera-card input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #dbe7e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #334155;
+    }
+
+    .session-information {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-top: 14px;
+    }
+
+    .session-information span {
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .camera-card > h2,
+    .camera-card > h3 {
+        color: #0f172a;
+    }
+
+    @media (max-width: 600px) {
+        .live-attendance-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .camera-card {
+            padding: 16px;
+        }
+
+        .camera-card-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .camera-status {
+            max-width: 100%;
+        }
+
+        .camera-actions .camera-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="face-attendance-container">
+
+    <section class="dashboard-page-header welcome-banner">
+        <div>
+            <h2>Smart Face Attendance</h2>
+            <p>Match an enrolled student's face and mark attendance.</p>
+        </div>
+
+        <a
+            href="{{ url_for('faculty.class_details', classroom_id=session.classroom_id) }}"
+            class="btn btn-secondary"
+        >
+            ← Back to Class
+        </a>
+    </section>
+
+    <!-- Lecture Information -->
+
+    <div class="camera-card">
+        <h2>Lecture Information</h2>
+
+        <h3>{{ session.classroom.subject_name }}</h3>
+
+        <div class="session-information">
+            <span>
+                <strong>Lecture:</strong>
+                {{ session.lecture_number }}
+            </span>
+
+            <span>
+                <strong>Date:</strong>
+                {{ session.session_date.strftime('%d %b %Y') if session.session_date else '—' }}
+            </span>
+
+            <span>
+                <strong>Enrolled Students:</strong>
+                {{ enrolled_count|default(0) }}
+            </span>
+        </div>
+    </div>
+
+    <div class="live-attendance-grid">
+        <section class="camera-card">
+            <div class="camera-card-heading">
+                <h2>Live Camera Scan</h2>
+                <div
+                    id="cameraStatus"
+                    class="camera-status"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Requesting camera permission…
+                </div>
+            </div>
+
+            <p>Keep students visible in the frame. Live scan checks run approximately every 800 ms.</p>
+
+            <div class="camera-viewport">
+                <div id="cameraPlaceholder" class="camera-placeholder">
+                    <div style="font-size: 42px;">📷</div>
+                    <strong>Camera is not started</strong>
+                    <span>Allow camera access or click Start Camera to retry.</span>
+                </div>
+
+                <div id="cameraStage" class="camera-stage" hidden>
+                    <video
+                        id="webcamVideo"
+                        class="camera-preview"
+                        autoplay
+                        playsinline
+                        muted
+                    ></video>
+                    <canvas id="overlayCanvas" class="camera-overlay" aria-hidden="true"></canvas>
+                </div>
+            </div>
+
+            <canvas id="frameCanvas" hidden></canvas>
+
+            <form
+                id="liveFrameForm"
+                hidden
+                action="{{ url_for('face.verify_face') }}"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="session_id" value="{{ session.id }}">
+            </form>
+
+            <div class="camera-actions">
+                <button type="button" id="startCamera" class="camera-button">
+                    Start Camera
+                </button>
+                <button type="button" id="stopCamera" class="camera-button secondary" disabled>
+                    Stop Camera
+                </button>
+                <label class="camera-device-selector" for="cameraSelect">
+                    <span>Camera device</span>
+                    <select id="cameraSelect" aria-label="Select camera device">
+                        <option value="">Default camera</option>
+                    </select>
+                </label>
+            </div>
+
+            <form
+                class="complete-attendance-form completion-form"
+                method="POST"
+                action="{{ url_for('face.complete_attendance', session_id=session.id) }}"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="camera-button">
+                    Complete &amp; Submit Attendance
+                </button>
+            </form>
+        </section>
+
+        <section class="camera-card" aria-labelledby="studentRosterHeading">
+            <h2 id="studentRosterHeading">Class Attendance</h2>
+            <p>Only approved students enrolled in this class can be matched.</p>
+            <ul id="studentRoster" class="student-roster">
+                {% for student in enrolled_students %}
+                    {% set is_present = student.id in present_student_ids %}
+                    <li class="student-roster-item" data-student-id="{{ student.id }}">
+                        <span class="student-roster-details">
+                            <strong>{{ student.user.full_name if student.user else 'Student' }}</strong>
+                            <small>{{ student.enrollment_number }}</small>
+                        </span>
+                        <span class="attendance-badge{% if is_present %} present{% endif %}"
+                              data-attendance-status>
+                            {{ 'Present' if is_present else 'Absent / Not Detected' }}
+                        </span>
+                    </li>
+                {% else %}
+                    <li class="empty-state">No approved students are enrolled in this class.</li>
+                {% endfor %}
+            </ul>
+            <form
+                class="complete-attendance-form completion-form"
+                method="POST"
+                action="{{ url_for('face.complete_attendance', session_id=session.id) }}"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="camera-button">
+                    Complete &amp; Submit Attendance
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <!-- Manual Attendance -->
+
+    <div class="camera-card">
+        <h3>Manual Attendance Alternative</h3>
+
+        <p>
+            If face matching is unavailable or uncertain, use the
+            manual attendance method.
+        </p>
+
+        <a
+            href="{{ url_for('faculty.take_attendance', session_id=session.id) }}"
+            class="camera-button manual-fallback"
+        >
+            Open Manual Attendance
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block dashboard_scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const video = document.getElementById("webcamVideo");
+    const frameCanvas = document.getElementById("frameCanvas");
+    const overlayCanvas = document.getElementById("overlayCanvas");
+    const stage = document.getElementById("cameraStage");
+    const placeholder = document.getElementById("cameraPlaceholder");
+    const startButton = document.getElementById("startCamera");
+    const stopButton = document.getElementById("stopCamera");
+    const cameraSelect = document.getElementById("cameraSelect");
+    const statusBox = document.getElementById("cameraStatus");
+    const frameForm = document.getElementById("liveFrameForm");
+    const roster = document.getElementById("studentRoster");
+
+    let cameraStream = null;
+    let cameraStarting = false;
+    let scanning = false;
+    let pendingScanRequest = null;
+    let completionSubmitting = false;
+    let animationFrame = null;
+    let detectedFaces = [];
+    let previousFaces = [];
+    let faceTransitionStarted = 0;
+
+    function setDetectedFaces(faces) {
+        previousFaces = detectedFaces;
+        detectedFaces = faces;
+        faceTransitionStarted = performance.now();
+    }
+
+    function getInterpolatedFace(face, index) {
+        const previous = face.student_id
+            ? previousFaces.find(item => item.student_id === face.student_id)
+            : previousFaces[index];
+        if (!previous) return face;
+
+        const progress = Math.min(
+            1,
+            (performance.now() - faceTransitionStarted) / 800
+        );
+        return {
+            ...face,
+            top: previous.top + (face.top - previous.top) * progress,
+            right: previous.right + (face.right - previous.right) * progress,
+            bottom: previous.bottom + (face.bottom - previous.bottom) * progress,
+            left: previous.left + (face.left - previous.left) * progress
+        };
+    }
+
+    function showStatus(message, type = "") {
+        statusBox.textContent = message;
+        statusBox.className = "camera-status";
+        if (type) statusBox.classList.add(type);
+    }
+
+    function revealCameraStage() {
+        if (!video.srcObject || video.readyState < HTMLMediaElement.HAVE_METADATA) {
+            return;
+        }
+        stage.hidden = false;
+        placeholder.hidden = true;
+        resizeOverlayCanvas();
+    }
+
+    function resizeOverlayCanvas() {
+        const bounds = stage.getBoundingClientRect();
+        const pixelRatio = window.devicePixelRatio || 1;
+        overlayCanvas.width = Math.round(bounds.width * pixelRatio);
+        overlayCanvas.height = Math.round(bounds.height * pixelRatio);
+    }
+
+    async function populateCameraDevices() {
+        if (
+            !navigator.mediaDevices
+            || !navigator.mediaDevices.enumerateDevices
+        ) {
+            cameraSelect.disabled = true;
+            return;
+        }
+
+        const selectedDeviceId = cameraSelect.value;
+        try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const cameras = devices.filter(
+                device => device.kind === "videoinput" && device.deviceId
+            );
+            cameraSelect.replaceChildren();
+
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Default camera";
+            cameraSelect.append(defaultOption);
+
+            cameras.forEach((device, index) => {
+                const option = document.createElement("option");
+                option.value = device.deviceId;
+                option.textContent = device.label || `Camera ${index + 1}`;
+                cameraSelect.append(option);
+            });
+
+            if (cameras.some(device => device.deviceId === selectedDeviceId)) {
+                cameraSelect.value = selectedDeviceId;
+            }
+            cameraSelect.disabled = cameras.length === 0;
+        } catch (error) {
+            cameraSelect.disabled = true;
+            showStatus("Unable to list camera devices. Use Start Camera to retry.", "error");
+        }
+    }
+
+    video.addEventListener("loadedmetadata", revealCameraStage);
+    video.addEventListener("playing", revealCameraStage);
+    window.addEventListener("resize", resizeOverlayCanvas);
+
+    function renderOverlay() {
+        const context = overlayCanvas.getContext("2d");
+        if (!context) return;
+
+        const pixelRatio = window.devicePixelRatio || 1;
+        const expectedWidth = Math.round(stage.clientWidth * pixelRatio);
+        const expectedHeight = Math.round(stage.clientHeight * pixelRatio);
+        if (
+            overlayCanvas.width !== expectedWidth
+            || overlayCanvas.height !== expectedHeight
+        ) {
+            resizeOverlayCanvas();
+        }
+        context.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        const scale = Math.max(
+            overlayCanvas.width / video.videoWidth,
+            overlayCanvas.height / video.videoHeight
+        );
+        const cropX = (video.videoWidth - overlayCanvas.width / scale) / 2;
+        const cropY = (video.videoHeight - overlayCanvas.height / scale) / 2;
+        detectedFaces.forEach((result, index) => {
+            const face = getInterpolatedFace(result, index);
+            const color = face.status === "matched" ? "#10b981" : "#ef4444";
+            const left = (face.left - cropX) * scale;
+            const top = (face.top - cropY) * scale;
+            const width = (face.right - face.left) * scale;
+            const height = (face.bottom - face.top) * scale;
+            context.strokeStyle = color;
+            context.lineWidth = Math.max(1, pixelRatio);
+            context.strokeRect(left, top, width, height);
+
+            const label = face.status === "matched"
+                ? `${face.full_name || face.student_name || "Student"}${face.enrollment_number ? ` (${face.enrollment_number})` : ""} - Present`
+                : face.status === "spoof"
+                    ? face.message || "Spoof / Screen Photo Rejected"
+                    : face.status === "pending"
+                        ? "Checking liveness…"
+                        : "Unknown";
+            context.font = `600 ${Math.max(12, 14 * pixelRatio)}px sans-serif`;
+            context.textBaseline = "bottom";
+            context.fillStyle = color;
+            context.shadowColor = "rgba(15, 23, 42, 0.95)";
+            context.shadowBlur = 3 * pixelRatio;
+            const labelWidth = context.measureText(label).width;
+            const labelX = Math.max(
+                0,
+                Math.min(left, overlayCanvas.width - labelWidth)
+            );
+            const labelY = top >= 22 * pixelRatio
+                ? top - 4 * pixelRatio
+                : top + height + 18 * pixelRatio;
+            context.fillText(
+                label,
+                labelX,
+                Math.min(overlayCanvas.height, labelY),
+                Math.max(1, overlayCanvas.width - labelX)
+            );
+            context.shadowBlur = 0;
+        });
+
+        if (cameraStream) {
+            animationFrame = window.requestAnimationFrame(renderOverlay);
+        }
+    }
+
+    function updateRoster(students) {
+        students.forEach(student => {
+            const item = roster.querySelector(
+                `[data-student-id="${student.id}"]`
+            );
+            if (!item) return;
+            const badge = item.querySelector("[data-attendance-status]");
+            const present = student.status === "present";
+            badge.textContent = present
+                ? "Present"
+                : "Absent / Not Detected";
+            badge.classList.toggle("present", present);
+        });
+    }
+
+    async function scanFrame() {
+        if (!scanning || !cameraStream) return;
+
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            const context = frameCanvas.getContext("2d");
+            frameCanvas.width = video.videoWidth;
+            frameCanvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, frameCanvas.width, frameCanvas.height);
+
+            const formData = new FormData(frameForm);
+            formData.append("captured_image", frameCanvas.toDataURL("image/jpeg", 0.75));
+
+            const request = (async function () {
+                try {
+                    const response = await fetch(frameForm.action, {
+                        method: "POST",
+                        body: formData,
+                        headers: { "Accept": "application/json" }
+                    });
+                    const result = await response.json();
+                    if (!response.ok || !result.success) {
+                        showStatus(
+                            result.message || "Live face scan failed.",
+                            "error"
+                        );
+                    } else {
+                        setDetectedFaces(result.faces || []);
+                        updateRoster(result.students || []);
+                        const presentCount = (result.students || [])
+                            .filter(student => student.status === "present").length;
+                        showStatus(
+                            `${detectedFaces.length} face(s) detected; ${presentCount} of ${(result.students || []).length} enrolled students present.`,
+                            "success"
+                        );
+                    }
+                } catch (error) {
+                    showStatus(
+                        "The live scan could not reach the server. Retrying…",
+                        "error"
+                    );
+                }
+            })();
+            pendingScanRequest = request;
+            try {
+                await request;
+            } finally {
+                if (pendingScanRequest === request) {
+                    pendingScanRequest = null;
+                }
+            }
+        }
+
+        if (scanning) {
+            window.setTimeout(scanFrame, 800);
+        }
+    }
+
+    async function startCamera() {
+        if (completionSubmitting || cameraStarting || cameraStream) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showStatus(
+                "Camera access requires HTTPS or localhost and a supported browser.",
+                "error"
+            );
+            return;
+        }
+
+        cameraStarting = true;
+        startButton.disabled = true;
+        showStatus("Requesting camera permission…");
+        try {
+            const videoConstraints = {
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            };
+            if (cameraSelect.value) {
+                videoConstraints.deviceId = { exact: cameraSelect.value };
+            }
+            const requestedStream = await navigator.mediaDevices.getUserMedia({
+                video: videoConstraints,
+                audio: false
+            });
+            if (completionSubmitting) {
+                requestedStream.getTracks().forEach(track => track.stop());
+                return;
+            }
+            cameraStream = requestedStream;
+            video.srcObject = cameraStream;
+            await video.play();
+
+            revealCameraStage();
+            stopButton.disabled = false;
+            scanning = true;
+            setDetectedFaces([]);
+            animationFrame = window.requestAnimationFrame(renderOverlay);
+            showStatus("Camera started. Live scanning is active.", "success");
+            await populateCameraDevices();
+            scanFrame();
+        } catch (error) {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            const message = error.name === "NotAllowedError"
+                ? "Camera permission was denied. Allow access in your browser, then click Start Camera."
+                : error.name === "NotFoundError"
+                    ? "No camera was found. Connect a webcam and retry."
+                    : error.name === "NotReadableError"
+                        ? "The camera is already in use by another application."
+                        : "Unable to start the camera. Check browser permissions and try again.";
+            showStatus(message, "error");
+            startButton.disabled = false;
+        } finally {
+            cameraStarting = false;
+        }
+    }
+
+    function stopCamera() {
+        scanning = false;
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+        if (animationFrame) {
+            window.cancelAnimationFrame(animationFrame);
+            animationFrame = null;
+        }
+        video.srcObject = null;
+        stage.hidden = true;
+        placeholder.hidden = false;
+        setDetectedFaces([]);
+        renderOverlay();
+        startButton.disabled = false;
+        stopButton.disabled = true;
+        showStatus("Camera stopped.");
+    }
+
+    startButton.addEventListener("click", startCamera);
+    stopButton.addEventListener("click", stopCamera);
+    document.querySelectorAll(".complete-attendance-form").forEach(form => {
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            if (completionSubmitting) return;
+
+            completionSubmitting = true;
+            const completionForm = event.currentTarget;
+            scanning = false;
+            startButton.disabled = true;
+            stopButton.disabled = true;
+            cameraSelect.disabled = true;
+            document.querySelectorAll(
+                ".complete-attendance-form button[type='submit']"
+            ).forEach(button => {
+                button.disabled = true;
+            });
+
+            if (pendingScanRequest) {
+                await pendingScanRequest;
+            }
+            stopCamera();
+            startButton.disabled = true;
+            completionForm.submit();
+        });
+    });
+    cameraSelect.addEventListener("change", function () {
+        if (!cameraStream) return;
+        stopCamera();
+        startCamera();
+    });
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener(
+            "devicechange",
+            populateCameraDevices
+        );
+    }
+    window.addEventListener("beforeunload", stopCamera);
+    populateCameraDevices().then(startCamera);
+});
+</script>
+
+{% endblock %}
+`

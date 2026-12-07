@@ -1,0 +1,242 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}My Attendance | SmartAttend{% endblock %}
+
+{% block topbar_title %}My Attendance{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Attendance Overview</h2>
+        <p>View your subject-wise and lecture-wise attendance records.</p>
+    </div>
+</section>
+
+
+<!-- Overall Statistics -->
+
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+        <div>
+            <p>Present Lectures</p>
+            <h2>{{ attendance_data|default([], true)|sum(attribute='present') }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></span>
+        <div>
+            <p>Absent Lectures</p>
+            <h2>{{ attendance_data|default([], true)|sum(attribute='absent') }}</h2>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+        <div>
+            <p>Total Lectures</p>
+            <h2>{{ attendance_data|default([], true)|sum(attribute='total') }}</h2>
+        </div>
+    </article>
+
+</section>
+
+
+<!-- Subject Attendance -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Subject-wise Attendance</h2>
+            <p>Attendance percentage for every enrolled subject.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if attendance_data %}
+
+            <div class="table-responsive">
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Total</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in attendance_data %}
+
+                            {% set percentage = item.percentage|default(0)|float %}
+
+                            <tr>
+                                <td>
+                                    <strong>{{ item.subject }}</strong>
+                                </td>
+
+                                <td>{{ item.present|default(0) }}</td>
+                                <td>{{ item.absent|default(0) }}</td>
+                                <td>{{ item.total|default(0) }}</td>
+
+                                <td>
+                                    <strong>{{ percentage|round(1) }}%</strong>
+                                </td>
+
+                                <td>
+                                    {% if percentage < 50 %}
+                                        <span class="status-badge status-danger">
+                                            Low
+                                        </span>
+                                    {% elif percentage < 75 %}
+                                        <span class="status-badge status-warning">
+                                            Average
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-success">
+                                            Good
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="student-empty-state-icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></div>
+                <h3>No attendance data available</h3>
+                <p>Your attendance will appear here after your faculty records lectures.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- Lecture-wise History -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Lecture-wise History</h2>
+            <p>Your detailed attendance records.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if attendance_records %}
+
+            <div class="table-responsive">
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Lecture</th>
+                            <th>Topic</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in attendance_records %}
+
+                            <tr>
+
+                                <td>
+                                    {% if record.session and record.session.session_date %}
+                                        {{ record.session.session_date.strftime('%d %b %Y') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if record.session and record.session.classroom %}
+                                        {{ record.session.classroom.subject_name }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if record.session %}
+                                        {{ record.session.lecture_number }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if record.session %}
+                                        {{ record.session.topic or '—' }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ record.method|default('manual', true)|replace('_', ' ')|title }}
+                                </td>
+
+                                <td>
+                                    {% if record.attendance_status == 'present' %}
+                                        <span class="status-badge status-success">
+                                            Present
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-danger">
+                                            Absent
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="student-empty-state-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></div>
+                <h3>No lecture records yet</h3>
+                <p>Your individual lecture records will be displayed here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

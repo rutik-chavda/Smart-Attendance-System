@@ -1,0 +1,208 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}My Profile | SmartAttend{% endblock %}
+{% block topbar_title %}My Profile{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Personal Profile</h2>
+        <p>View and update your personal information.</p>
+    </div>
+</section>
+
+<section class="profile-layout">
+
+    <!-- Profile Information -->
+
+    <div class="dashboard-card profile-card">
+
+        <div class="profile-header">
+
+            {% if profile.profile_image %}
+
+                <img
+                    src="{{ url_for('static', filename=profile.profile_image) }}"
+                    alt="Student profile photo"
+                    class="profile-photo"
+                >
+
+            {% else %}
+
+                <div class="profile-photo profile-photo-fallback">
+                    {{ current_user.full_name[:1]|upper if current_user.full_name else 'U' }}
+                </div>
+
+            {% endif %}
+
+            <div>
+                <h2>{{ current_user.full_name }}</h2>
+                <p>Student · LJ University</p>
+
+                <span class="status-badge status-success">
+                    {{ current_user.status|title }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="profile-divider"></div>
+
+        <form
+            method="POST"
+            action="{{ url_for('student.profile') }}"
+            enctype="multipart/form-data"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        value="{{ current_user.full_name }}"
+                        required
+                        maxlength="120"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        value="{{ current_user.email }}"
+                        readonly
+                    >
+
+                    <small>Email address cannot be changed here.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="enrollment_number">Enrollment Number</label>
+
+                    <input
+                        type="text"
+                        id="enrollment_number"
+                        value="{{ profile.enrollment_number }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        value="{{ profile.phone or '' }}"
+                        maxlength="20"
+                        placeholder="Enter phone number"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department</label>
+
+                    <select id="department" name="department" required>
+                        <option value="">Select Department</option>
+                        {% for department in academic_departments %}
+                            <option
+                                value="{{ department }}"
+                                {% if profile.department|trim|lower == department|lower %}selected{% endif %}
+                            >{{ department }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="course">Course</label>
+
+                    <select id="course" name="course" required>
+                        <option value="">Select Course</option>
+                        {% for course in academic_courses %}
+                            <option
+                                value="{{ course }}"
+                                {% if profile.course|trim|lower == course|lower %}selected{% endif %}
+                            >{{ course }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="semester">Semester</label>
+
+                    <select id="semester" name="semester" required>
+                        <option value="">Select Semester</option>
+                        {% for semester in academic_semesters %}
+                            <option
+                                value="{{ semester }}"
+                                {% if profile.semester == semester %}selected{% endif %}
+                            >Semester {{ semester }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="division">Division</label>
+
+                    <select id="division" name="division" required>
+                        <option value="">Select Division</option>
+                        {% for division in academic_divisions %}
+                            <option
+                                value="{{ division }}"
+                                {% if profile.division|trim|upper == division %}selected{% endif %}
+                            >Division {{ division }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group form-grid-full">
+                    <label for="profile_image">Profile Photo</label>
+                    <input
+                        type="file"
+                        id="profile_image"
+                        name="profile_image"
+                        accept="image/png,image/jpeg,image/webp"
+                    >
+                    <small>Leave blank to keep your current photo. JPG, PNG, or WEBP up to 5 MB.</small>
+                </div>
+
+            </div>
+
+            <div class="profile-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+
+                <a
+                    href="{{ url_for('student.dashboard') }}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}
+    

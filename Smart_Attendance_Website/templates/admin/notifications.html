@@ -1,0 +1,199 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Announcements | {{ application_name|default('SmartAttend') }}{% endblock %}
+{% block topbar_title %}Announcements{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Page Header -->
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>Notifications & Announcements</h2>
+        <p>Send important university updates to students and faculty members.</p>
+    </div>
+</section>
+
+<!-- Create Announcement -->
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Create Announcement</h2>
+            <p>Compose a notification and select its recipients.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+
+        <form
+            method="POST"
+            action="{{ url_for('admin.notifications') }}"
+            class="dashboard-form"
+            data-prevent-double-submit
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <!-- Announcement Title -->
+            <div class="form-group">
+                <label for="title">Announcement Title *</label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g. Semester Examination Schedule"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <!-- Notification Type -->
+            <div class="form-group">
+                <label for="notification_type">Notification Type *</label>
+
+                <select
+                    id="notification_type"
+                    name="notification_type"
+                    required
+                >
+                    <option value="announcement">General Announcement</option>
+                    <option value="academic">Academic Update</option>
+                    <option value="attendance">Attendance Alert</option>
+                    <option value="important">Important Notice</option>
+                </select>
+            </div>
+
+            <!-- Recipients -->
+            <div class="form-group">
+                <label for="recipient_type">Send To *</label>
+
+                <select
+                    id="recipient_type"
+                    name="recipient_type"
+                    required
+                >
+                    <option value="all">All Approved Users</option>
+                    <option value="student">Students Only</option>
+                    <option value="faculty">Faculty Only</option>
+                </select>
+            </div>
+
+            <!-- Message -->
+            <div class="form-group">
+                <label for="message">Announcement Message *</label>
+
+                <textarea
+                    id="message"
+                    name="message"
+                    rows="6"
+                    maxlength="2000"
+                    placeholder="Write your announcement here..."
+                    required
+                ></textarea>
+
+                <small>Maximum 2000 characters.</small>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    Send Announcement
+                </button>
+
+                <button type="reset" class="btn btn-outline">
+                    Clear Form
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- Recent Notifications -->
+<section class="dashboard-section">
+
+    {% set notification_list = recent_notifications|default([], true) %}
+
+    <div class="section-heading">
+        <div>
+            <h2>Recent Notifications</h2>
+            <p>Previously generated notifications across the platform.</p>
+        </div>
+
+        <span class="status-badge status-info">
+            {{ notification_list|length }} Notifications
+        </span>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if notification_list %}
+
+            <div class="notification-list">
+
+                {% for notification in notification_list %}
+
+                    <article class="notification-item">
+
+                        <div class="notification-icon">
+                            <span><i class="fa-solid fa-bell" aria-hidden="true"></i></span>
+                        </div>
+
+                        <div class="notification-content">
+
+                            <div class="notification-heading">
+
+                                <h3>
+                                    {{ notification.title|default('Untitled Notification') }}
+                                </h3>
+
+                                <span class="status-badge status-info">
+                                    {{ notification.notification_type|default('announcement')|title }}
+                                </span>
+
+                            </div>
+
+                            <p>
+                                {{ notification.message|default('No message available.') }}
+                            </p>
+
+                            <small>
+                                {% if notification.created_at %}
+                                    {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                {% else %}
+                                    Date unavailable
+                                {% endif %}
+                            </small>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No notifications yet</h3>
+                <p>Notifications will appear here after they are created.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,180 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Create Class | SmartAttend{% endblock %}
+{% block topbar_title %}Create Class{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <span class="eyebrow">FACULTY PORTAL</span>
+        <h2>Create New Class</h2>
+        <p>Add a subject and configure its academic details.</p>
+    </div>
+
+    <a href="{{ url_for('faculty.classes') }}" class="btn btn-secondary">
+        ← Back to Classes
+    </a>
+</section>
+
+<section class="dashboard-section">
+
+    <div class="dashboard-card form-panel">
+
+        <div class="section-heading">
+            <div>
+                <h2>Class Information</h2>
+                <p>Enter the details carefully before creating the class.</p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('faculty.create_class') }}"
+            data-prevent-double-submit
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="form-grid">
+
+                <!-- Course -->
+
+                <div class="form-group">
+                    <label for="course">Course</label>
+
+                    <select id="course" name="course" required>
+                        <option value="">Select Course</option>
+                        {% for course in academic_courses %}
+                            <option value="{{ course }}">{{ course }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Department -->
+
+                <div class="form-group">
+                    <label for="department">Department</label>
+
+                    <select id="department" name="department" required>
+                        <option value="">Select Department</option>
+                        {% for department in academic_departments %}
+                            <option value="{{ department }}">{{ department }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Semester -->
+
+                <div class="form-group">
+                    <label for="semester">Semester</label>
+
+                    <select id="semester" name="semester" required>
+                        <option value="">Select Semester</option>
+
+                        {% for semester in academic_semesters %}
+                            <option value="{{ semester }}">
+                                Semester {{ semester }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Division -->
+
+                <div class="form-group">
+                    <label for="division">Division</label>
+
+                    <select id="division" name="division" required>
+                        <option value="">Select Division</option>
+                        {% for division in academic_divisions %}
+                            <option value="{{ division }}">Division {{ division }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Subject Name -->
+
+                <div class="form-group">
+                    <label for="subject_name">Subject Name</label>
+
+                    <input
+                        type="text"
+                        id="subject_name"
+                        name="subject_name"
+                        placeholder="e.g. Data Structures"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+
+                <!-- Subject Code -->
+
+                <div class="form-group">
+                    <label for="subject_code">Subject Code</label>
+
+                    <input
+                        type="text"
+                        id="subject_code"
+                        name="subject_code"
+                        placeholder="e.g. CE204"
+                        maxlength="30"
+                        required
+                    >
+                </div>
+
+                <!-- Academic Year -->
+
+                <div class="form-group">
+                    <label for="academic_year">Academic Year</label>
+
+                    <input
+                        type="text"
+                        id="academic_year"
+                        name="academic_year"
+                        placeholder="e.g. 2026-2027"
+                        pattern="[0-9]{4}-[0-9]{4}"
+                        title="Enter academic year in YYYY-YYYY format"
+                        maxlength="9"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    Create Class
+                </button>
+
+                <a
+                    href="{{ url_for('faculty.classes') }}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<div class="info-panel">
+    <span class="info-icon">ℹ️</span>
+    <p>
+        Once created, students will be able to find this class
+        and submit enrollment requests. You can approve or reject
+        those requests from the class management page.
+    </p>
+</div>
+
+{% endblock %}

@@ -1,0 +1,724 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | {{ application_name }}{% endblock %}
+
+{% block body %}
+
+<section class="registration-page">
+
+    <!-- PAGE HEADING -->
+
+    <div class="registration-heading">
+
+        <a href="{{ url_for('main.home') }}"
+           class="auth-back-link">
+            ← Back to Home
+        </a>
+
+        <span class="eyebrow">JOIN THE SMART CAMPUS</span>
+
+        <h1>Create your <span>account.</span></h1>
+
+        <p>
+            Register with your university details to access
+            {{ application_name }}.
+            Your account will be activated after administrator approval.
+        </p>
+
+    </div>
+
+
+    <!-- REGISTRATION CARD -->
+
+    <div class="registration-card">
+
+        <form
+            method="POST"
+            action="{{ url_for('auth.register') }}"
+            enctype="multipart/form-data"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <!-- ======================================== -->
+            <!-- ACCOUNT TYPE                             -->
+            <!-- ======================================== -->
+
+            <div class="registration-section">
+
+                <div class="registration-section-heading">
+
+                    <span class="section-number">01</span>
+
+                    <div>
+                        <h2>Account Type</h2>
+                        <p>Choose how you want to use SmartAttend.</p>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="role">Register As</label>
+
+                    <select id="role" name="role" required>
+
+                        <option value="">Select your role</option>
+
+                        <option value="student"
+                            {% if request.args.get('role') == 'student' %}selected{% endif %}>
+                            Student
+                        </option>
+
+                        <option value="faculty"
+                            {% if request.args.get('role') == 'faculty' %}selected{% endif %}>
+                            Faculty
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================== -->
+            <!-- BASIC INFORMATION                        -->
+            <!-- ======================================== -->
+
+            <div class="registration-section">
+
+                <div class="registration-section-heading">
+
+                    <span class="section-number">02</span>
+
+                    <div>
+                        <h2>Personal Information</h2>
+                        <p>Enter your basic account details.</p>
+                    </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group form-grid-full">
+
+                        <label for="full_name">Full Name</label>
+
+                        <input
+                            type="text"
+                            id="full_name"
+                            name="full_name"
+                            placeholder="Enter your full name"
+                            maxlength="120"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="email">University Email</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            maxlength="150"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="phone">Phone Number</label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="Enter phone number"
+                            maxlength="20"
+                            autocomplete="tel"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="password-input-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Minimum 8 characters"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-toggle-password="password"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="confirm_password">
+                            Confirm Password
+                        </label>
+
+                        <div class="password-input-wrapper">
+
+                            <input
+                                type="password"
+                                id="confirm_password"
+                                name="confirm_password"
+                                placeholder="Re-enter password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-toggle-password="confirm_password"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================== -->
+            <!-- STUDENT INFORMATION                      -->
+            <!-- ======================================== -->
+
+            <div
+                class="registration-section role-fields"
+                id="student-fields"
+                data-role-section="student"
+                hidden
+            >
+
+                <div class="registration-section-heading">
+
+                    <span class="section-number">03</span>
+
+                    <div>
+                        <h2>Student Information</h2>
+                        <p>Your academic details and identification.</p>
+                    </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="enrollment_number">
+                            Enrollment Number
+                        </label>
+
+                        <input
+                            type="text"
+                            id="enrollment_number"
+                            name="enrollment_number"
+                            placeholder="Enter enrollment number"
+                            maxlength="50"
+                            data-required="true"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="student-department">
+                            Department
+                        </label>
+
+                        <select
+                            id="student-department"
+                            name="department"
+                            data-required="true"
+                        >
+
+                            <option value="">Select department</option>
+
+                            {% for department in academic_departments %}
+                                <option value="{{ department }}">
+                                    {{ department }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="course">Course</label>
+
+                        <select
+                            id="course"
+                            name="course"
+                            data-required="true"
+                        >
+                            <option value="">Select course</option>
+                            {% for course in academic_courses %}
+                                <option value="{{ course }}">{{ course }}</option>
+                            {% endfor %}
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="semester">Semester</label>
+
+                        <select
+                            id="semester"
+                            name="semester"
+                            data-required="true"
+                        >
+
+                            <option value="">Select semester</option>
+
+                            {% for semester in academic_semesters %}
+
+                                <option value="{{ semester }}">
+                                    Semester {{ semester }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="division">Division</label>
+
+                        <select
+                            id="division"
+                            name="division"
+                            data-required="true"
+                        >
+
+                            <option value="">Select division</option>
+
+                            {% for division in academic_divisions %}
+                                <option value="{{ division }}">
+                                    Division {{ division }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group form-grid-full">
+
+                        <label for="student-profile-image">
+
+                            Student Profile Photo
+
+                            <span class="required-label">
+                                Required
+                            </span>
+
+                        </label>
+
+                        <div class="file-upload-box">
+
+                            <input
+                                type="file"
+                                id="student-profile-image"
+                                name="profile_image"
+                                accept=".jpg,.jpeg,.png,.webp"
+                                data-required="true"
+                            >
+
+                            <span>
+                                Upload a clear front-facing photo
+                            </span>
+
+                            <small>
+                                JPG, JPEG, PNG or WEBP · Maximum 5 MB
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================== -->
+            <!-- FACULTY INFORMATION                      -->
+            <!-- ======================================== -->
+
+            <div
+                class="registration-section role-fields"
+                id="faculty-fields"
+                data-role-section="faculty"
+                hidden
+            >
+
+                <div class="registration-section-heading">
+
+                    <span class="section-number">03</span>
+
+                    <div>
+                        <h2>Faculty Information</h2>
+                        <p>Enter your official university details.</p>
+                    </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="employee_id">Employee ID</label>
+
+                        <input
+                            type="text"
+                            id="employee_id"
+                            name="employee_id"
+                            placeholder="Enter employee ID"
+                            maxlength="50"
+                            data-required="true"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="faculty-department">
+                            Department
+                        </label>
+
+                        <select
+                            id="faculty-department"
+                            name="department"
+                            data-required="true"
+                        >
+
+                            <option value="">Select department</option>
+
+                            <option value="Computer Engineering">
+                                Computer Engineering
+                            </option>
+
+                            <option value="Information Technology">
+                                Information Technology
+                            </option>
+
+                            <option value="Mechanical Engineering">
+                                Mechanical Engineering
+                            </option>
+
+                            <option value="Civil Engineering">
+                                Civil Engineering
+                            </option>
+
+                            <option value="Electrical Engineering">
+                                Electrical Engineering
+                            </option>
+
+                            <option value="Electronics Engineering">
+                                Electronics Engineering
+                            </option>
+
+                            <option value="Other">Other</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group form-grid-full">
+
+                        <label for="designation">Designation</label>
+
+                        <input
+                            type="text"
+                            id="designation"
+                            name="designation"
+                            placeholder="e.g. Assistant Professor"
+                            maxlength="100"
+                            value="Faculty"
+                            data-required="true"
+                        >
+
+                    </div>
+
+                    <div class="form-group form-grid-full">
+
+                        <label for="faculty-profile-image">
+
+                            Faculty Profile Photo
+
+                            <span class="required-label">
+                                Required
+                            </span>
+
+                        </label>
+
+                        <div class="file-upload-box">
+
+                            <input
+                                type="file"
+                                id="faculty-profile-image"
+                                name="profile_image"
+                                accept=".jpg,.jpeg,.png,.webp"
+                                data-required="true"
+                            >
+
+                            <span>
+                                Upload a clear profile photo
+                            </span>
+
+                            <small>
+                                JPG, JPEG, PNG or WEBP · Maximum 5 MB
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================== -->
+            <!-- SECURITY QUESTIONS                       -->
+            <!-- ======================================== -->
+
+            <div class="registration-section">
+
+                <div class="registration-section-heading">
+
+                    <span class="section-number">04</span>
+
+                    <div>
+                        <h2>Account Recovery</h2>
+                        <p>
+                            Choose two security questions for password recovery.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group form-grid-full">
+
+                        <label for="security_question_1">
+                            Security Question 1
+                        </label>
+
+                        <select
+                            id="security_question_1"
+                            name="security_question_1"
+                            required
+                        >
+
+                            <option value="">
+                                Choose your first question
+                            </option>
+
+                            {% for question in security_questions %}
+
+                                <option value="{{ question }}">
+                                    {{ question }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group form-grid-full">
+
+                        <label for="security_answer_1">
+                            Your Answer
+                        </label>
+
+                        <input
+                            type="text"
+                            id="security_answer_1"
+                            name="security_answer_1"
+                            placeholder="Enter your answer"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group form-grid-full">
+
+                        <label for="security_question_2">
+                            Security Question 2
+                        </label>
+
+                        <select
+                            id="security_question_2"
+                            name="security_question_2"
+                            required
+                        >
+
+                            <option value="">
+                                Choose a different question
+                            </option>
+
+                            {% for question in security_questions %}
+
+                                <option value="{{ question }}">
+                                    {{ question }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group form-grid-full">
+
+                        <label for="security_answer_2">
+                            Your Answer
+                        </label>
+
+                        <input
+                            type="text"
+                            id="security_answer_2"
+                            name="security_answer_2"
+                            placeholder="Enter your answer"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="security-hint">
+
+                    <span>♢</span>
+
+                    Remember your answers. They will be required if you
+                    need to reset your password.
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================== -->
+            <!-- SUBMIT REGISTRATION                      -->
+            <!-- ======================================== -->
+
+            <div class="registration-submit">
+
+                <label class="terms-option">
+
+                    <input
+                        type="checkbox"
+                        required
+                    >
+
+                    <span>
+                        I confirm that the information provided is accurate.
+                    </span>
+
+                </label>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-large btn-full"
+                >
+
+                    Submit Registration <span>→</span>
+
+                </button>
+
+
+                <p>
+
+                    Already registered?
+
+                    <a href="{{ url_for('auth.login') }}">
+                        Sign in here
+                    </a>
+
+                </p>
+
+
+                <small class="approval-note">
+
+                    Your account will remain pending until approved
+                    by the university administrator.
+
+                </small>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

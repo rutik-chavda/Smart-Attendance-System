@@ -1,0 +1,308 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ application_name|default("SmartAttend") }} | {{ university_name|default("LJ University") }}{% endblock %}
+
+{% block body %}
+
+<section class="hero-section">
+
+    <div class="hero-content">
+
+        <div class="hero-badge">
+            <span class="status-dot"></span>
+            {{ university_name|default("LJ University")|upper }} · SMART CAMPUS
+        </div>
+
+        <h1>
+            Attendance,<br>
+            <span>Reimagined.</span>
+        </h1>
+
+        <p class="hero-description">
+            A smarter way to manage attendance, empower faculty
+            and keep students connected. Experience a modern,
+            secure and intelligent attendance management system.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-large">
+                Get Started <span>→</span>
+            </a>
+
+            <a href="{{ url_for('main.about') }}" class="btn btn-outline btn-large">
+                Explore Platform
+            </a>
+        </div>
+
+        <div class="hero-trust">
+            <div class="trust-avatars">
+                <span>S</span>
+                <span>F</span>
+                <span>A</span>
+            </div>
+
+            <div>
+                <strong>One connected campus</strong>
+                <small>Students · Faculty · Administration</small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="hero-visual">
+
+        <div class="hero-decoration decoration-one"></div>
+        <div class="hero-decoration decoration-two"></div>
+
+        <div class="preview-card">
+
+            <div class="preview-header">
+                <div>
+                    <small>SMARTATTEND OVERVIEW</small>
+                    <h3>Campus at a glance</h3>
+                </div>
+
+                <span class="preview-icon">✦</span>
+            </div>
+
+            <div class="preview-stats">
+
+                <div class="preview-stat">
+                    <span class="stat-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+                    <div>
+                        <strong>{{ total_students|default(0) }}</strong>
+                        <small>Students</small>
+                    </div>
+                </div>
+
+                <div class="preview-stat">
+                    <span class="stat-icon"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
+                    <div>
+                        <strong>{{ total_faculty|default(0) }}</strong>
+                        <small>Faculty</small>
+                    </div>
+                </div>
+
+                <div class="preview-stat">
+                    <span class="stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+                    <div>
+                        <strong>{{ total_classes|default(0) }}</strong>
+                        <small>Active Classes</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="preview-attendance">
+
+                <div class="attendance-heading">
+                    <div>
+                        <small>THE SMART CAMPUS</small>
+                        <h4>Attendance made simple</h4>
+                    </div>
+
+                    <span class="live-label">
+                        <span></span> LIVE PLATFORM
+                    </span>
+                </div>
+
+                <div class="attendance-illustration">
+                    <div class="illustration-circle">
+                        <div class="illustration-inner">
+                            <span>✓</span>
+                        </div>
+                    </div>
+
+                    <div class="illustration-lines">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <p>One platform. Every classroom. Smarter management.</p>
+
+            </div>
+
+        </div>
+
+        <div class="floating-card floating-top">
+            <span>✦</span>
+            <div>
+                <strong>Smart & Secure</strong>
+                <small>Role-based access</small>
+            </div>
+        </div>
+
+        <div class="floating-card floating-bottom">
+            <span>✓</span>
+            <div>
+                <strong>Real-time Records</strong>
+                <small>Centralized attendance</small>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="platform-section">
+
+    <div class="section-heading">
+        <span class="eyebrow">ONE PLATFORM, THREE EXPERIENCES</span>
+
+        <h2>Designed for every<br><span>member of campus.</span></h2>
+
+        <p>
+            Purpose-built experiences that make everyday academic
+            management easier, faster and more transparent.
+        </p>
+    </div>
+
+    <div class="role-grid">
+
+        <article class="role-card student-card">
+            <div class="role-card-top">
+                <span class="role-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+                <span class="role-number">01</span>
+            </div>
+
+            <h3>For Students</h3>
+
+            <p>
+                Track your attendance, explore classes, manage
+                your profile and stay informed about your academics.
+            </p>
+
+            <ul>
+                <li>Personal attendance dashboard</li>
+                <li>Lecture-wise attendance history</li>
+                <li>Attendance reports and notifications</li>
+            </ul>
+
+            <a href="{{ url_for('auth.register') }}?role=student" class="role-link">
+                Student Portal <span>→</span>
+            </a>
+        </article>
+
+
+        <article class="role-card faculty-card">
+            <div class="role-card-top">
+                <span class="role-icon"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
+                <span class="role-number">02</span>
+            </div>
+
+            <h3>For Faculty</h3>
+
+            <p>
+                Organize classrooms, manage student enrollment
+                and record attendance with flexible workflows.
+            </p>
+
+            <ul>
+                <li>Class and subject management</li>
+                <li>Camera and manual attendance options</li>
+                <li>Downloadable attendance reports</li>
+            </ul>
+
+            <a href="{{ url_for('auth.register') }}?role=faculty" class="role-link">
+                Faculty Portal <span>→</span>
+            </a>
+        </article>
+
+
+        <article class="role-card admin-card">
+            <div class="role-card-top">
+                <span class="role-icon">◇</span>
+                <span class="role-number">03</span>
+            </div>
+
+            <h3>For Administration</h3>
+
+            <p>
+                Maintain centralized control over accounts,
+                registrations, academic activity and attendance.
+            </p>
+
+            <ul>
+                <li>Registration approvals</li>
+                <li>Campus-wide monitoring</li>
+                <li>Low attendance alerts</li>
+            </ul>
+
+            <a href="{{ url_for('auth.login') }}" class="role-link">
+                Admin Portal <span>→</span>
+            </a>
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="features-section">
+
+    <div class="section-heading">
+        <span class="eyebrow">BUILT FOR A SMARTER CAMPUS</span>
+
+        <h2>Everything connected.<br><span>Nothing complicated.</span></h2>
+
+        <p>
+            A unified system that brings important attendance
+            management workflows into one place.
+        </p>
+    </div>
+
+    <div class="feature-grid">
+
+        <article class="feature-item">
+            <span class="feature-icon">◎</span>
+            <h3>Smart Attendance</h3>
+            <p>Designed for camera-assisted attendance and reliable manual marking.</p>
+        </article>
+
+        <article class="feature-item">
+            <span class="feature-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+            <h3>Detailed Reports</h3>
+            <p>Access lecture-wise records and export attendance reports.</p>
+        </article>
+
+        <article class="feature-item">
+            <span class="feature-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+            <h3>Role-based Access</h3>
+            <p>Separate experiences for students, faculty and administrators.</p>
+        </article>
+
+        <article class="feature-item">
+            <span class="feature-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></span>
+            <h3>Live Notifications</h3>
+            <p>Stay updated with approvals, attendance alerts and announcements.</p>
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="cta-section">
+
+    <div>
+        <span class="eyebrow">WELCOME TO SMARTATTEND</span>
+
+        <h2>Make every lecture<br>count.</h2>
+
+        <p>
+            Join the smarter academic experience at
+            {{ university_name|default("LJ University") }}.
+        </p>
+    </div>
+
+    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-large">
+        Create Your Account <span>→</span>
+    </a>
+
+</section>
+
+{% endblock %}

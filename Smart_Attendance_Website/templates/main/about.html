@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}About Us | SmartAttend{% endblock %}
+
+{% block body %}
+
+<section class="about-hero">
+
+    <span class="eyebrow">ABOUT SMARTATTEND</span>
+
+    <h1>
+        Bringing intelligence<br>
+        to <span>every classroom.</span>
+    </h1>
+
+    <p>
+        SmartAttend is an attendance management platform
+        designed to simplify academic workflows and connect
+        students, faculty and administrators through one
+        centralized digital experience.
+    </p>
+
+    <div class="about-hero-actions">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-large">
+            Join SmartAttend →
+        </a>
+
+        <a href="{{ url_for('main.contact') }}" class="btn btn-outline btn-large">
+            Contact Us
+        </a>
+    </div>
+
+</section>
+
+
+<section class="about-story">
+
+    <div class="about-story-visual">
+
+        <div class="story-main-card">
+            <span class="story-icon">S</span>
+
+            <h3>SmartAttend</h3>
+
+            <p>One connected academic ecosystem.</p>
+
+            <div class="story-lines">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="story-floating">
+            <span>✓</span>
+            <div>
+                <strong>Organized</strong>
+                <small>Academic workflows</small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="about-story-content">
+
+        <span class="eyebrow">OUR PURPOSE</span>
+
+        <h2>Making attendance management more meaningful.</h2>
+
+        <p>
+            Traditional attendance processes can involve repetitive
+            paperwork, scattered records and time-consuming reporting.
+            SmartAttend brings these essential activities into one
+            organized platform.
+        </p>
+
+        <p>
+            Our goal is to make attendance records easier to access,
+            academic coordination more efficient and campus
+            administration more transparent.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section class="about-values">
+
+    <div class="section-heading">
+        <span class="eyebrow">WHAT GUIDES US</span>
+
+        <h2>Built around <span>better experiences.</span></h2>
+
+        <p>
+            Every feature is designed around the needs of
+            the people who make a campus work.
+        </p>
+    </div>
+
+    <div class="values-grid">
+
+        <article class="value-card">
+            <span class="feature-icon">◎</span>
+            <h3>Simplicity</h3>
+            <p>
+                Clear interfaces and straightforward workflows
+                for everyday academic activities.
+            </p>
+        </article>
+
+        <article class="value-card">
+            <span class="feature-icon">◇</span>
+            <h3>Transparency</h3>
+            <p>
+                Accessible attendance records and clear
+                registration approval processes.
+            </p>
+        </article>
+
+        <article class="value-card">
+            <span class="feature-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+            <h3>Accountability</h3>
+            <p>
+                Role-based access and organized records
+                that support responsible management.
+            </p>
+        </article>
+
+        <article class="value-card">
+            <span class="feature-icon">✦</span>
+            <h3>Innovation</h3>
+            <p>
+                A flexible platform designed to support
+                smarter attendance workflows.
+            </p>
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="about-roles">
+
+    <div class="section-heading">
+        <span class="eyebrow">ONE CAMPUS, THREE ROLES</span>
+
+        <h2>Everyone has <span>a place.</span></h2>
+    </div>
+
+    <div class="about-role-list">
+
+        <div class="about-role">
+            <span class="about-role-number">01</span>
+
+            <div>
+                <h3>Students</h3>
+                <p>
+                    Monitor attendance, access lecture history,
+                    manage profiles and receive important updates.
+                </p>
+            </div>
+
+            <span class="about-role-symbol">↗</span>
+        </div>
+
+        <div class="about-role">
+            <span class="about-role-number">02</span>
+
+            <div>
+                <h3>Faculty</h3>
+                <p>
+                    Organize classes, review enrollment requests
+                    and manage attendance records.
+                </p>
+            </div>
+
+            <span class="about-role-symbol">↗</span>
+        </div>
+
+        <div class="about-role">
+            <span class="about-role-number">03</span>
+
+            <div>
+                <h3>Administration</h3>
+                <p>
+                    Oversee registrations, manage users and
+                    monitor campus-wide attendance information.
+                </p>
+            </div>
+
+            <span class="about-role-symbol">↗</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="cta-section">
+
+    <div>
+        <span class="eyebrow">THE SMARTER WAY FORWARD</span>
+
+        <h2>Let's make every<br>classroom count.</h2>
+
+        <p>
+            Discover a more organized approach to academic attendance.
+        </p>
+    </div>
+
+    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-large">
+        Get Started →
+    </a>
+
+</section>
+
+{% endblock %}

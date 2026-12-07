@@ -1,0 +1,381 @@
+
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Class Details | SmartAttend{% endblock %}
+{% block topbar_title %}Class Details{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <h2>{{ classroom.subject_name }}</h2>
+        <p>
+            {{ classroom.subject_code or 'Subject code unavailable' }} ·
+            {{ classroom.course or 'Course unavailable' }} ·
+            Semester {{ classroom.semester }} ·
+            Division {{ classroom.division }}
+        </p>
+    </div>
+
+    <a href="{{ url_for('faculty.classes') }}" class="btn btn-secondary">
+        ← Back to Classes
+    </a>
+</section>
+
+<section class="dashboard-section">
+    <div class="table-actions">
+        <a
+            href="{{ url_for('faculty.edit_class', classroom_id=classroom.id) }}"
+            class="btn btn-primary"
+        >
+            Edit Class
+        </a>
+
+        <form
+            method="POST"
+            action="{{ url_for('faculty.delete_class', classroom_id=classroom.id) }}"
+            onsubmit="return confirm('Delete this class and all associated enrollment and attendance data? This cannot be undone.');"
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">Delete Class</button>
+        </form>
+    </div>
+</section>
+
+<!-- Class Information -->
+
+<section class="dashboard-section">
+    <div class="dashboard-card">
+
+        <div class="section-heading">
+            <div>
+                <h2>Class Information</h2>
+                <p>Academic details of this classroom.</p>
+            </div>
+
+            <span class="status-badge {% if classroom.is_active %}status-success{% else %}status-neutral{% endif %}">
+                {{ 'Active' if classroom.is_active else 'Inactive' }}
+            </span>
+        </div>
+
+        <div class="class-details">
+            <div>
+                <small>Course</small>
+                <strong>{{ classroom.course or '—' }}</strong>
+            </div>
+
+            <div>
+                <small>Department</small>
+                <strong>{{ classroom.department or '—' }}</strong>
+            </div>
+
+            <div>
+                <small>Semester</small>
+                <strong>{{ classroom.semester }}</strong>
+            </div>
+
+            <div>
+                <small>Division</small>
+                <strong>{{ classroom.division }}</strong>
+            </div>
+
+            <div>
+                <small>Subject Code</small>
+                <strong>{{ classroom.subject_code or '—' }}</strong>
+            </div>
+
+            <div>
+                <small>Academic Year</small>
+                <strong>{{ classroom.academic_year or '—' }}</strong>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Attendance Management -->
+
+<section class="dashboard-section">
+    <div class="section-heading">
+        <div>
+            <h2>Attendance Management</h2>
+            <p>Start and manage attendance for this classroom.</p>
+        </div>
+    </div>
+
+    <div class="action-grid">
+
+        <a
+            href="{{ url_for('faculty.create_attendance_session', classroom_id=classroom.id) }}"
+            class="dashboard-card action-card"
+        >
+            <span class="stat-icon">＋</span>
+            <h3>Create Attendance Session</h3>
+            <p>Create a new lecture attendance session.</p>
+        </a>
+
+        <a
+            href="{{ url_for('reports.faculty_class_report', classroom_id=classroom.id, file_format='pdf') }}"
+            class="dashboard-card action-card"
+        >
+            <span class="stat-icon"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></span>
+            <h3>Download PDF Report</h3>
+            <p>Generate an attendance report for this class.</p>
+        </a>
+
+    </div>
+</section>
+
+<!-- Enrolled Students -->
+
+<section class="dashboard-section">
+    <div class="section-heading">
+        <div>
+            <h2>Enrolled Students</h2>
+            <p>Students approved for this classroom.</p>
+        </div>
+
+        <span class="status-badge status-success">
+            {{ enrolled_students|length }} Students
+        </span>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if enrolled_students %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Enrollment Number</th>
+                            <th>Department</th>
+                            <th>Semester</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for enrollment in enrolled_students %}
+                            <tr>
+                                <td>
+                                    <strong>
+                                        {{ enrollment.student.user.full_name if enrollment.student and enrollment.student.user else 'Student unavailable' }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ enrollment.student.enrollment_number if enrollment.student else '—' }}
+                                </td>
+
+                                <td>
+                                    {{ enrollment.student.department if enrollment.student else '—' }}
+                                </td>
+
+                                <td>
+                                    {{ enrollment.student.semester if enrollment.student else '—' }}
+                                </td>
+
+                                <td>
+                                    <span class="status-badge status-success">
+                                        Approved
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No enrolled students</h3>
+                <p>Approved students will appear here.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- Pending Enrollment Requests -->
+
+<section class="dashboard-section">
+    <div class="section-heading">
+        <div>
+            <h2>Pending Enrollment Requests</h2>
+            <p>Review student requests to join this classroom.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if pending_enrollments %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Enrollment Number</th>
+                            <th>Request Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for enrollment in pending_enrollments %}
+                            <tr>
+                                <td>
+                                    {{ enrollment.student.user.full_name if enrollment.student and enrollment.student.user else 'Student unavailable' }}
+                                </td>
+
+                                <td>
+                                    {{ enrollment.student.enrollment_number if enrollment.student else '—' }}
+                                </td>
+
+                                <td>
+                                    {{ enrollment.created_at.strftime('%d %b %Y') if enrollment.created_at else '—' }}
+                                </td>
+
+                                <td>
+                                    <div class="table-actions">
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('faculty.review_enrollment', enrollment_id=enrollment.id) }}"
+                                            data-prevent-double-submit
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="action"
+                                                value="approve"
+                                            >
+
+                                            <button type="submit" class="btn btn-primary btn-small">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('faculty.review_enrollment', enrollment_id=enrollment.id) }}"
+                                            data-prevent-double-submit
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="action"
+                                                value="reject"
+                                            >
+
+                                            <button type="submit" class="btn btn-danger btn-small">
+                                                Reject
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No pending requests</h3>
+                <p>There are no enrollment requests waiting for review.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- Attendance Session History -->
+
+<section class="dashboard-section">
+    <div class="section-heading">
+        <div>
+            <h2>Attendance Sessions</h2>
+            <p>Previously created lecture sessions.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if sessions %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Lecture</th>
+                            <th>Topic</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for session in sessions %}
+                            <tr>
+                                <td>
+                                    {{ session.session_date.strftime('%d %b %Y') if session.session_date else '—' }}
+                                </td>
+
+                                <td>
+                                    {{ session.lecture_number or '—' }}
+                                </td>
+
+                                <td>
+                                    {{ session.topic or '—' }}
+                                </td>
+
+                                <td>
+                                    {% if session.status == 'open' %}
+                                        <span class="status-badge status-warning">
+                                            Open
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-success">
+                                            Closed
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if session.status == 'open' %}
+                                        <a
+                                            href="{{ url_for('faculty.take_attendance', session_id=session.id) }}"
+                                            class="btn btn-primary btn-small"
+                                        >
+                                            Take Attendance
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">Completed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No attendance sessions</h3>
+                <p>Create your first attendance session to get started.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "shared/dashboard_layout.html" %}
+
+{% block title %}Edit Class | SmartAttend{% endblock %}
+{% block topbar_title %}Edit Class{% endblock %}
+
+{% block dashboard_content %}
+
+<section class="dashboard-page-header welcome-banner">
+    <div>
+        <span class="eyebrow">FACULTY PORTAL</span>
+        <h2>Edit Class</h2>
+        <p>Update the academic details for {{ classroom.subject_name }}.</p>
+    </div>
+
+    <a href="{{ url_for('faculty.class_details', classroom_id=classroom.id) }}" class="btn btn-secondary">
+        ← Back to Class
+    </a>
+</section>
+
+<section class="dashboard-section">
+    <div class="dashboard-card form-panel">
+        <div class="section-heading">
+            <div>
+                <h2>Class Information</h2>
+                <p>Save your changes to update this classroom.</p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('faculty.edit_class', classroom_id=classroom.id) }}"
+            data-prevent-double-submit
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="course">Course</label>
+                    <select id="course" name="course" required>
+                        <option value="">Select Course</option>
+                        {% for course in academic_courses %}
+                            <option value="{{ course }}" {% if classroom.course|trim|lower == course|lower %}selected{% endif %}>{{ course }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <select id="department" name="department" required>
+                        <option value="">Select Department</option>
+                        {% for department in academic_departments %}
+                            <option value="{{ department }}" {% if classroom.department|trim|lower == department|lower %}selected{% endif %}>{{ department }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="semester">Semester</label>
+                    <select id="semester" name="semester" required>
+                        <option value="">Select Semester</option>
+                        {% for semester in academic_semesters %}
+                            <option value="{{ semester }}" {% if classroom.semester == semester %}selected{% endif %}>Semester {{ semester }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="division">Division</label>
+                    <select id="division" name="division" required>
+                        <option value="">Select Division</option>
+                        {% for division in academic_divisions %}
+                            <option value="{{ division }}" {% if classroom.division|trim|upper == division %}selected{% endif %}>Division {{ division }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject_name">Subject Name</label>
+                    <input
+                        type="text"
+                        id="subject_name"
+                        name="subject_name"
+                        value="{{ classroom.subject_name }}"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="subject_code">Subject Code</label>
+                    <input
+                        type="text"
+                        id="subject_code"
+                        name="subject_code"
+                        value="{{ classroom.subject_code or '' }}"
+                        maxlength="30"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="academic_year">Academic Year</label>
+                    <input
+                        type="text"
+                        id="academic_year"
+                        name="academic_year"
+                        value="{{ classroom.academic_year or '' }}"
+                        pattern="[0-9]{4}-[0-9]{4}"
+                        title="Enter academic year in YYYY-YYYY format"
+                        maxlength="9"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a href="{{ url_for('faculty.class_details', classroom_id=classroom.id) }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% endblock %}
